@@ -1,117 +1,153 @@
-/* Sri Balaji Estates — 3D line logo.
-   The name is drawn from short line segments. The segments peel away in
-   order (S, R, I first) and redraw as a plot: boundary, roads, plot lines,
-   trees, then a wireframe home. The home holds, then every line flies back
-   into the name and the loop repeats. brandmark.js (2D SVG) stays as the
-   fallback for no WebGL, reduced motion and paused motion. */
+/* Sri Balaji Estates: 3D line logo.
+   1. The real wordmark (Fraunces + Inter outlines) sits solid and crisp.
+   2. The fill lifts away and the outlines cut cleanly into short pieces.
+   3. The pieces fly, in order, into a surveyed plot: boundary, roads with
+      kerb returns, inset plots, trees, then a compound and a detailed home.
+   4. The home holds, then every piece returns and the name is whole again.
+   brandmark.js (2D SVG) is the fallback for no WebGL / reduced or paused motion. */
 import * as THREE from './vendor/three.module.min.js';
+import { LineSegments2 } from './vendor/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from './vendor/lines/LineSegmentsGeometry.js';
+import { LineMaterial } from './vendor/lines/LineMaterial.js';
+import GLYPHS from './brand-glyphs.js';
 
 const INK = new THREE.Color(0x0e1320), GOLD = new THREE.Color(0xa8823f), GOLD2 = new THREE.Color(0xcfa862);
-const LOT = new THREE.Color(0xc3ad84), LEAF = new THREE.Color(0x6f8660);
+const LOT = new THREE.Color(0xc9b48c), LEAF = new THREE.Color(0x5f7a52), KERB = new THREE.Color(0x2a3140), WALL = new THREE.Color(0x6b7280);
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const lerp = (a, b, t) => a + (b - a) * t;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-/* ---------- Stroke font (cap height 1, origin bottom-left) ---------- */
-function arc(cx, cy, rx, ry, a0, a1, n) {
-  const pts = [];
-  for (let i = 0; i <= n; i++) { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; pts.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]); }
-  return pts;
-}
-const L = (x1, y1, x2, y2) => [[x1, y1], [x2, y2]];
-const GLYPHS = {
-  S: { w: 0.62, p: [arc(0.31, 0.75, 0.27, 0.25, 15, 270, 12), arc(0.31, 0.25, 0.29, 0.25, 90, -165, 12)] },
-  R: { w: 0.64, p: [L(0, 0, 0, 1), [[0, 1], [0.32, 1]].concat(arc(0.32, 0.75, 0.26, 0.25, 90, -90, 8)).concat([[0, 0.5]]), L(0.3, 0.5, 0.64, 0)] },
-  I: { w: 0.34, p: [L(0.17, 0, 0.17, 1), L(0, 1, 0.34, 1), L(0, 0, 0.34, 0)] },
-  B: { w: 0.62, p: [L(0, 0, 0, 1), [[0, 1], [0.3, 1]].concat(arc(0.3, 0.76, 0.24, 0.24, 90, -90, 8)).concat([[0, 0.52]]), [[0.3, 0.52]].concat(arc(0.32, 0.26, 0.28, 0.26, 90, -90, 8)).concat([[0, 0]])] },
-  A: { w: 0.74, p: [L(0, 0, 0.37, 1), L(0.37, 1, 0.74, 0), L(0.15, 0.36, 0.59, 0.36)] },
-  L: { w: 0.54, p: [L(0, 1, 0, 0), L(0, 0, 0.54, 0)] },
-  J: { w: 0.5, p: [L(0.14, 1, 0.5, 1), [[0.34, 1]].concat(arc(0.17, 0.26, 0.17, 0.26, 0, -180, 8))] },
-  E: { w: 0.54, p: [L(0, 0, 0, 1), L(0, 1, 0.54, 1), L(0, 0.52, 0.46, 0.52), L(0, 0, 0.54, 0)] },
-  T: { w: 0.62, p: [L(0, 1, 0.62, 1), L(0.31, 1, 0.31, 0)] }
-};
-
-// Polyline → segments no longer than `max`
 function chop(pts, max, out, meta) {
   for (let i = 0; i < pts.length - 1; i++) {
-    const a = pts[i], b = pts[i + 1], d = a.distanceTo(b), n = Math.max(1, Math.ceil(d / max));
+    const a = pts[i], b = pts[i + 1], d = a.distanceTo(b);
+    if (d < 1e-6) continue;
+    const n = Math.max(1, Math.ceil(d / max));
     for (let k = 0; k < n; k++) out.push(Object.assign({ a: a.clone().lerp(b, k / n), b: a.clone().lerp(b, (k + 1) / n) }, meta));
   }
 }
 
-function textSegments() {
-  const segs = [];
-  function word(str, cap, track, y, row) {
-    let w = 0; for (const ch of str) w += ch === ' ' ? 0.45 : GLYPHS[ch].w + track; w -= track;
+/* ---------- Wordmark: outlines + filled shapes ---------- */
+function wordmark() {
+  const segs = [], shapes = [];
+  function inside(p, poly) {
+    let c = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const a = poly[i], b = poly[j];
+      if ((a.y > p.y) !== (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) c = !c;
+    }
+    return c;
+  }
+  function row(str, set, cap, track, base, rowIx) {
+    const G = GLYPHS[set];
+    let w = 0; for (const ch of str) w += ch === ' ' ? 0.3 : G[ch].adv + track; w -= track;
     let x = -w * cap / 2;
     for (const ch of str) {
-      if (ch === ' ') { x += 0.45 * cap; continue; }
-      const g = GLYPHS[ch];
-      g.p.forEach(poly => chop(poly.map(p => new THREE.Vector3(x + p[0] * cap, y + p[1] * cap, 0)), cap * 0.16, segs, { row }));
-      x += (g.w + track) * cap;
+      if (ch === ' ') { x += 0.3 * cap; continue; }
+      const g = G[ch];
+      const contours = g.c.map(c => c.map(p => new THREE.Vector2(x + p[0] * cap, base + p[1] * cap)));
+      contours.forEach(c => chop(c.map(p => V(p.x, p.y, 0)), cap * 0.13, segs, { row: rowIx }));
+      // filled glyph: a contour inside an odd number of others is a hole of its closest container
+      const depth = contours.map((c, i) => contours.filter((o, j) => j !== i && inside(c[0], o)));
+      contours.forEach((c, i) => {
+        if (depth[i].length % 2) return;
+        const sh = new THREE.Shape(c);
+        contours.forEach((h, j) => {
+          if (depth[j].length === depth[i].length + 1 && depth[j].includes(c)) sh.holes.push(new THREE.Path(h));
+        });
+        shapes.push(sh);
+      });
+      x += (g.adv + track) * cap;
     }
   }
-  word('SRI BALAJI', 1.7, 0.24, -0.15, 0);
-  word('ESTATES', 0.5, 1.05, -1.45, 1);
-  segs.forEach(s => { s.key = s.row * 100 + Math.min(s.a.x, s.b.x); });
+  row('SRI BALAJI', 'serif', 1.75, 0.07, -0.25, 0);
+  row('ESTATES', 'sans', 0.42, 0.95, -1.35, 1);
+  segs.forEach(s => { s.key = s.row * 100 + (s.a.x + s.b.x) / 2; });
   segs.sort((p, q) => p.key - q.key);
-  return segs;
+  return { segs, shapes };
 }
 
 /* ---------- The plot (ground plane y = 0) ---------- */
+const W = 6.4, D = 3.7, RZ = 0.42, RX0 = -2.3, RX1 = -1.5, R = 0.3;
+const HOUSE = { x: 3.75, z: -2.05, w: 0.8, d: 0.82, h: 1.02, rh: 0.78, ov: 0.1 };
+const YARD = { x0: 2.55, x1: 4.95, z0: -3.55, z1: -0.6 };
+
 function plotSegments() {
-  const segs = [], V = (x, y, z) => new THREE.Vector3(x, y, z);
-  const W = 6.4, D = 3.7, add = (pts, stage, color, max = 0.6) => chop(pts, max, segs, { stage, color });
-  // 0 boundary + survey pegs
+  const segs = [], add = (pts, stage, color, max = 0.5) => chop(pts, max, segs, { stage, color });
+  // 0 · boundary and survey corner marks
   add([V(-W, 0, -D), V(W, 0, -D), V(W, 0, D), V(-W, 0, D), V(-W, 0, -D)], 0, GOLD);
-  [[-W, -D], [W, -D], [W, D], [-W, D]].forEach(([x, z]) => add([V(x, 0, z), V(x, 0.45, z)], 0, GOLD, 1));
-  // 1 roads: main avenue (x) and a cross road (z), with centre dashes
-  const rz = 0.5, rx0 = -2.3, rx1 = -1.5;
-  [-rz, rz].forEach(z => { add([V(-W, 0, z), V(rx0, 0, z)], 1, INK); add([V(rx1, 0, z), V(W, 0, z)], 1, INK); });
-  [rx0, rx1].forEach(x => { add([V(x, 0, -D), V(x, 0, -rz)], 1, INK); add([V(x, 0, rz), V(x, 0, D)], 1, INK); });
-  for (let x = -W + 0.4; x < W - 0.3; x += 0.95) if (x + 0.45 < rx0 || x > rx1) add([V(x, 0, 0), V(x + 0.45, 0, 0)], 1, GOLD2, 1);
-  // 2 plot lines: back-to-back rows in each block, then individual plots
-  const blocks = [[-W, rx0, rz, D], [rx1, W, rz, D], [-W, rx0, -D, -rz], [rx1, W, -D, -rz]];
+  [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sz]) => {
+    const cx = sx * (W + 0.16), cz = sz * (D + 0.16);
+    add([V(cx - sx * 0.42, 0, cz), V(cx, 0, cz), V(cx, 0, cz - sz * 0.42)], 0, GOLD, 1);
+  });
+  // 1 · roads: kerbs with rounded returns at the junction, even centre dashes
+  [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([sx, sz]) => {
+    const px = sx < 0 ? RX0 : RX1, pz = sz * RZ, cx = px + sx * R, cz = pz + sz * R;
+    const arc = [];
+    for (let i = 0; i <= 8; i++) { const t = i / 8 * Math.PI / 2; arc.push(V(cx - sx * R * Math.sin(t), 0, cz - sz * R * Math.cos(t))); }
+    add([V(sx < 0 ? -W : W, 0, pz)].concat(arc).concat([V(px, 0, sz * D)]), 1, KERB);
+  });
+  const dash = (x0, z0, x1, z1) => add([V(x0, 0, z0), V(x1, 0, z1)], 1, GOLD2, 1);
+  for (let x = -W + 0.3; x < W - 0.3; x += 0.62) if (x + 0.3 < RX0 - 0.15 || x > RX1 + 0.15) dash(x, 0, Math.min(x + 0.3, W - 0.3), 0);
+  const mx = (RX0 + RX1) / 2;
+  for (let z = RZ + 0.35; z < D - 0.25; z += 0.62) { dash(mx, z, mx, Math.min(z + 0.3, D - 0.2)); dash(mx, -z, mx, -Math.min(z + 0.3, D - 0.2)); }
+  // 2 · plots: each one an inset rectangle, two rows back to back per block
+  const blocks = [[-W, RX0, RZ, D], [RX1, W, RZ, D], [-W, RX0, -D, -RZ], [RX1, W, -D, -RZ]];
   blocks.forEach(([x0, x1, z0, z1]) => {
-    const zm = (z0 + z1) / 2; add([V(x0, 0, zm), V(x1, 0, zm)], 2, LOT);
-    const n = Math.round((x1 - x0) / 1.25);
-    for (let i = 1; i < n; i++) { const x = x0 + (x1 - x0) * i / n; add([V(x, 0, z0), V(x, 0, z1)], 2, LOT); }
+    x0 += 0.14; x1 -= 0.14; z0 += 0.16; z1 -= 0.16;
+    const n = Math.round((x1 - x0) / 1.2), pw = (x1 - x0) / n, zm = (z0 + z1) / 2, g = 0.05;
+    for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) {
+      const a = x0 + pw * i + g, b = x0 + pw * (i + 1) - g, c = r ? zm + g : z0 + g, d = r ? z1 - g : zm - g;
+      if (a > YARD.x0 - 0.3 && b < YARD.x1 + 0.3 && d < 0) continue; // the home's double plot
+      add([V(a, 0, c), V(b, 0, c), V(b, 0, d), V(a, 0, d), V(a, 0, c)], 2, LOT, 0.6);
+    }
   });
-  // 3 trees along the avenue: trunk + octahedron canopy
-  [-5.3, -3.6, 0.2, 1.4, 5.6].forEach((x, i) => [-0.95, 0.95].forEach(z => {
-    if ((i + (z > 0 ? 1 : 0)) % 2) return;
-    const c = V(x, 0.62, z), r = 0.26, P = [V(r, 0, 0), V(-r, 0, 0), V(0, r * 1.3, 0), V(0, -r, 0), V(0, 0, r), V(0, 0, -r)].map(p => p.add(c));
-    add([V(x, 0, z), V(x, c.y - r, z)], 3, LEAF, 1);
-    [[0, 2], [0, 3], [1, 2], [1, 3], [4, 2], [4, 3], [5, 2], [5, 3], [0, 4], [4, 1], [1, 5], [5, 0]].forEach(([a, b]) => add([P[a], P[b]], 3, LEAF, 1));
-  }));
-  // 4 the home: gable-front wireframe facing the avenue
-  const hx = 3.4, hz = -2.15, w = 0.95, d = 1.15, h = 1.15, rh = 0.95, ov = 0.12;
-  const b = [V(hx - w, 0, hz - d), V(hx + w, 0, hz - d), V(hx + w, 0, hz + d), V(hx - w, 0, hz + d)];
-  const t = b.map(p => p.clone().setY(h));
-  for (let i = 0; i < 4; i++) { add([b[i], b[(i + 1) % 4]], 4, INK, 0.35); add([b[i], t[i]], 4, INK, 0.35); add([t[i], t[(i + 1) % 4]], 4, INK, 0.35); }
-  // gable roof facing the street: ridge runs front-to-back
-  const ez = [hz - d - ov, hz + d + ov], ey = h - 0.04;
-  const r0 = V(hx, h + rh, ez[0]), r1 = V(hx, h + rh, ez[1]);
-  add([r0, r1], 4, GOLD, 0.35);
-  ez.forEach((z, i) => {
-    const top = i ? r1 : r0;
-    add([V(hx - w - ov, ey, z), top], 4, GOLD, 0.35);
-    add([V(hx + w + ov, ey, z), top], 4, GOLD, 0.35);
+  // 3 · trees: trunk + three rings (a clean sphere), lining the avenue
+  [[-5.55, 1], [-4.2, -1], [-2.95, 1], [-0.75, -1], [0.7, 1], [2.05, -1], [5.6, -1], [4.25, 1]].forEach(([x, s]) => {
+    const z = s * 0.66, r = 0.24, cy = 0.62, ring = fn => { const p = []; for (let i = 0; i <= 18; i++) p.push(fn(i / 18 * Math.PI * 2)); return p; };
+    add([V(x, 0, z), V(x, cy - r, z)], 3, LEAF, 1);
+    add(ring(a => V(x + Math.cos(a) * r, cy, z + Math.sin(a) * r)), 3, LEAF, 1);
+    add(ring(a => V(x + Math.cos(a) * r, cy + Math.sin(a) * r, z)), 3, LEAF, 1);
   });
-  [-1, 1].forEach(sx => add([V(hx + sx * (w + ov), ey, ez[0]), V(hx + sx * (w + ov), ey, ez[1])], 4, GOLD, 0.35));
-  const fz = hz + d; // front face: door + two windows
-  add([V(hx - 0.18, 0, fz), V(hx - 0.18, 0.62, fz), V(hx + 0.18, 0.62, fz), V(hx + 0.18, 0, fz)], 4, INK, 0.3);
-  [-0.58, 0.58].forEach(dx => add([V(hx + dx - 0.17, 0.42, fz), V(hx + dx + 0.17, 0.42, fz), V(hx + dx + 0.17, 0.74, fz), V(hx + dx - 0.17, 0.74, fz), V(hx + dx - 0.17, 0.42, fz)], 4, INK, 0.3));
-  // order: by stage, then left→right (home: bottom→top)
-  segs.forEach(s => { const m = s.a.clone().add(s.b).multiplyScalar(0.5); s.key = s.stage === 4 ? m.y * 10 + m.x * 0.01 : m.x + m.z * 0.05; });
+  // 4 · the home: double plot, compound wall with gate, path, porch, house
+  const Y = YARD, wh = 0.16, H = HOUSE, gx0 = H.x - 0.26, gx1 = H.x + 0.26, fz = H.z + H.d;
+  add([V(Y.x0, 0, Y.z1), V(Y.x0, 0, Y.z0), V(Y.x1, 0, Y.z0), V(Y.x1, 0, Y.z1)], 4, GOLD, 0.6);
+  add([V(Y.x0, 0, Y.z1), V(gx0, 0, Y.z1)], 4, GOLD, 0.6); add([V(gx1, 0, Y.z1), V(Y.x1, 0, Y.z1)], 4, GOLD, 0.6);
+  add([V(gx0, wh, Y.z1), V(Y.x0, wh, Y.z1), V(Y.x0, wh, Y.z0), V(Y.x1, wh, Y.z0), V(Y.x1, wh, Y.z1), V(gx1, wh, Y.z1)], 4, WALL, 0.6);
+  [[Y.x0, Y.z1], [Y.x0, Y.z0], [Y.x1, Y.z0], [Y.x1, Y.z1]].forEach(([x, z]) => add([V(x, 0, z), V(x, wh, z)], 4, WALL, 1));
+  [gx0, gx1].forEach(x => add([V(x, 0, Y.z1), V(x, wh + 0.12, Y.z1)], 4, GOLD, 1)); // gate pillars
+  [-0.16, 0.16].forEach(dx => add([V(H.x + dx, 0, Y.z1), V(H.x + dx, 0, fz + 0.26)], 4, WALL, 0.5)); // path
+  const box = (x0, x1, y0, y1, z0, z1, color, max) => {
+    const b = [V(x0, y0, z0), V(x1, y0, z0), V(x1, y0, z1), V(x0, y0, z1)], t = b.map(p => p.clone().setY(y1));
+    for (let i = 0; i < 4; i++) { add([b[i], b[(i + 1) % 4]], 4, color, max); add([b[i], t[i]], 4, color, max); add([t[i], t[(i + 1) % 4]], 4, color, max); }
+  };
+  box(H.x - 0.3, H.x + 0.3, 0, 0.06, fz, fz + 0.26, WALL, 0.4);                       // porch step
+  box(H.x - H.w, H.x + H.w, 0, H.h, H.z - H.d, H.z + H.d, INK, 0.3);                   // walls
+  const ey = H.h, ez0 = H.z - H.d - H.ov, ez1 = H.z + H.d + H.ov, xl = H.x - H.w - H.ov, xr = H.x + H.w + H.ov, ry = H.h + H.rh;
+  [ez0, ez1].forEach(z => add([V(xl, ey, z), V(H.x, ry, z), V(xr, ey, z)], 4, GOLD, 0.3)); // gables
+  add([V(H.x, ry, ez0), V(H.x, ry, ez1)], 4, GOLD, 0.3);                               // ridge
+  add([V(xl, ey, ez0), V(xl, ey, ez1)], 4, GOLD, 0.3); add([V(xr, ey, ez0), V(xr, ey, ez1)], 4, GOLD, 0.3); // eaves
+  const fd = fz + 0.005;                                                                 // door with frame and handle
+  add([V(H.x - 0.17, 0, fd), V(H.x - 0.17, 0.62, fd), V(H.x + 0.17, 0.62, fd), V(H.x + 0.17, 0, fd)], 4, INK, 0.25);
+  add([V(H.x - 0.12, 0, fd), V(H.x - 0.12, 0.56, fd), V(H.x + 0.12, 0.56, fd), V(H.x + 0.12, 0, fd)], 4, GOLD, 0.25);
+  add([V(H.x + 0.07, 0.28, fd), V(H.x + 0.07, 0.34, fd)], 4, GOLD, 1);
+  [-0.52, 0.52].forEach(dx => {                                                          // windows with mullions
+    const x0 = H.x + dx - 0.17, x1 = H.x + dx + 0.17, y0 = 0.38, y1 = 0.74;
+    add([V(x0, y0, fd), V(x1, y0, fd), V(x1, y1, fd), V(x0, y1, fd), V(x0, y0, fd)], 4, INK, 0.25);
+    add([V(H.x + dx, y0, fd), V(H.x + dx, y1, fd)], 4, GOLD, 1); add([V(x0, (y0 + y1) / 2, fd), V(x1, (y0 + y1) / 2, fd)], 4, GOLD, 1);
+  });
+  add([V(H.x - 0.1, ey + 0.3, ez1), V(H.x + 0.1, ey + 0.3, ez1), V(H.x + 0.1, ey + 0.44, ez1), V(H.x - 0.1, ey + 0.44, ez1), V(H.x - 0.1, ey + 0.3, ez1)], 4, INK, 0.25); // gable vent
+  segs.forEach(s => {
+    const m = s.a.clone().add(s.b).multiplyScalar(0.5);
+    s.key = s.stage === 4 ? m.y * 10 + (m.z + 4) * 0.01 : s.stage === 0 ? Math.atan2(m.z, m.x) : m.x + m.z * 0.05;
+  });
   segs.sort((p, q) => p.stage - q.stage || p.key - q.key);
   return segs;
 }
 
 /* ---------- Timeline (seconds) ---------- */
-const STAGE_T = [1.7, 2.7, 3.7, 4.8, 5.6];       // start of each plot stage
-const STAGE_SPREAD = [0.9, 0.9, 1.0, 0.7, 1.5];
-const MOVE = 1.05, BACK = 10.4, BACK_SPREAD = 0.9, CYCLE = 13.2, INTRO = 1.2;
+const FILL_OUT = 1.25, CUT = 1.55, STAGE_T = [2.15, 3.15, 4.15, 5.25, 6.0], STAGE_SPREAD = [0.85, 0.9, 1.0, 0.7, 1.6];
+const MOVE = 1.05, BACK = 10.9, BACK_SPREAD = 0.9, CYCLE = 14.2;
 
 export function mount(host) {
   const canvas = document.createElement('canvas');
@@ -125,53 +161,84 @@ export function mount(host) {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 2, 0.5, 200);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd8ccb4, 2.2));
-  const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(-4, 8, 6); scene.add(key);
-
-  const text = textSegments(), plot = plotSegments();
+  const { segs: text, shapes } = wordmark(), plot = plotSegments();
   const N = Math.max(text.length, plot.length);
-  // pair every segment: proportional mapping keeps order (S, R, I → boundary … ESTATES → home)
-  const S = [];
+
+  // Pair segments proportionally, so S, R, I become the boundary and ESTATES becomes the home
+  const counts = {}, seen = {}, S = [];
+  plot.forEach(p => { counts[p.stage] = (counts[p.stage] || 0) + 1; });
+  plot.forEach(p => { p.rank = (seen[p.stage] = (seen[p.stage] || 0) + 1) / counts[p.stage]; });
   for (let i = 0; i < N; i++) {
     const t = text[Math.min(text.length - 1, Math.floor(i * text.length / N))];
     const p = plot[Math.min(plot.length - 1, Math.floor(i * plot.length / N))];
-    const stageList = plot.filter(q => q.stage === p.stage);
-    S.push({ ta: t.a, tb: t.b, pa: p.a, pb: p.b, color: p.color, stage: p.stage,
-      rank: stageList.indexOf(p) / Math.max(1, stageList.length - 1), g: i / (N - 1), tx: (t.a.x + 6.5) / 13 });
+    S.push({ ta: t.a, tb: t.b, pa: p.a, pb: p.b, color: p.color, stage: p.stage, rank: p.rank, g: i / (N - 1) });
   }
 
-  const geo = new THREE.CylinderGeometry(0.5, 0.5, 1, 6, 1, false);
-  const mat = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.15 });
-  const mesh = new THREE.InstancedMesh(geo, mat, N);
-  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  scene.add(mesh);
-  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), A = new THREE.Vector3(), B = new THREE.Vector3(), dir = new THREE.Vector3(), mid = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
-  for (let i = 0; i < N; i++) mesh.setColorAt(i, INK);
+  // Crisp screen-space lines
+  const geo = new LineSegmentsGeometry();
+  const pos = new Float32Array(N * 6), col = new Float32Array(N * 6);
+  geo.setPositions(pos); geo.setColors(col);
+  const lineMat = new LineMaterial({ linewidth: 1.6, vertexColors: true, worldUnits: false, transparent: true });
+  const lines = new LineSegments2(geo, lineMat);
+  lines.frustumCulled = false; lines.renderOrder = 2;
+  scene.add(lines);
+  const posBuf = geo.attributes.instanceStart.data, colBuf = geo.attributes.instanceColorStart.data;
 
-  // Camera fits both the front (name) view and the three-quarter (plot) view
+  // Solid wordmark
+  const fillMat = new THREE.MeshBasicMaterial({ color: INK, transparent: true, opacity: 1, depthWrite: false });
+  const fill = new THREE.Mesh(new THREE.ShapeGeometry(shapes, 6), fillMat);
+  fill.position.z = -0.002; scene.add(fill);
+
+  // Soft solids for the finished scene: road surface and the home (hides the lines behind it)
+  const roadMat = new THREE.MeshBasicMaterial({ color: 0x0e1320, transparent: true, opacity: 0, depthWrite: false });
+  const road = new THREE.Group();
+  const plane = (w, d, x, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), roadMat); m.rotation.x = -Math.PI / 2; m.position.set(x, -0.003, z); road.add(m); };
+  plane(W * 2, RZ * 2, 0, 0); plane(RX1 - RX0, D - RZ, (RX0 + RX1) / 2, (D + RZ) / 2); plane(RX1 - RX0, D - RZ, (RX0 + RX1) / 2, -(D + RZ) / 2);
+  scene.add(road);
+  const solid = color => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2, side: THREE.DoubleSide });
+  const homeMat = solid(0xfbf8f1), roofMat = solid(0xefe3c8);
+  const home = new THREE.Group(), H = HOUSE;
+  const body = new THREE.Mesh(new THREE.BoxGeometry(H.w * 2, H.h, H.d * 2), homeMat); body.position.set(H.x, H.h / 2, H.z); home.add(body);
+  const tri = new THREE.Shape([new THREE.Vector2(-H.w - H.ov, 0), new THREE.Vector2(H.w + H.ov, 0), new THREE.Vector2(0, H.rh)]);
+  const roof = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: (H.d + H.ov) * 2, bevelEnabled: false }), roofMat);
+  roof.position.set(H.x, H.h, H.z - H.d - H.ov); home.add(roof);
+  scene.add(home);
+
+  const A = new THREE.Vector3(), B = new THREE.Vector3(), M = new THREE.Vector3();
   const front = new THREE.Vector3(), plotPos = new THREE.Vector3(), look = new THREE.Vector3();
   function fitDist(wid, hei) { const th = Math.tan(camera.fov * Math.PI / 360) * 2; return Math.max(wid / (th * camera.aspect), hei / th); }
   function size() {
     const r = host.getBoundingClientRect(), w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(canvas.getBoundingClientRect().height || r.height));
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
+    lineMat.linewidth = 1.3 * dpr;
     camera.aspect = w / h; camera.updateProjectionMatrix();
   }
 
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const still = () => reduce || document.documentElement.classList.contains('motion-off');
-  let t0 = 0, visible = false, raf = 0, first = true, frozen = false;
+  let t0 = 0, visible = false, raf = 0, frozen = false;
 
   function pose(t) {
-    // 0 = name, 1 = plot; camera blend follows the overall build
-    const b = ease(clamp((t - 1.3) / 1.8)) - ease(clamp((t - BACK - 0.1) / 1.7));
-    const dF = fitDist(16.2, 5.2), dP = fitDist(16, 8.6);
-    front.set(0, -0.35, dF);
-    const az = (24 + Math.sin(t / CYCLE * Math.PI * 2) * 6) * Math.PI / 180, el = 29 * Math.PI / 180;
+    const b = ease(clamp((t - 1.8) / 1.9)) - ease(clamp((t - BACK - 0.1) / 1.8));
+    const dF = fitDist(17.6, 5.6), dP = fitDist(15.6, 8.4);
+    front.set(0, -0.3, dF);
+    const az = (24 + Math.sin(t / CYCLE * Math.PI * 2) * 5) * Math.PI / 180, el = 29 * Math.PI / 180;
     plotPos.set(Math.sin(az) * Math.cos(el) * dP, Math.sin(el) * dP, Math.cos(az) * Math.cos(el) * dP);
     camera.position.copy(front).lerp(plotPos, b);
-    look.set(lerp(0, 0.3, b), lerp(-0.35, 0.3, b), lerp(0, 0.5, b));
+    look.set(lerp(0, 0.3, b), lerp(-0.3, 0.3, b), lerp(0, 0.5, b));
     camera.lookAt(look);
+
+    // name: solid → outline → cut into pieces; whole and solid again at the end of the loop
+    fillMat.opacity = 1 - ease(clamp((t - FILL_OUT) / 0.5)) + ease(clamp((t - (CYCLE - 0.75)) / 0.55));
+    fill.visible = fillMat.opacity > 0.005;
+    lineMat.opacity = clamp(1 - fillMat.opacity * 1.15); // outline only shows once the solid letters lift away
+    const cut = ease(clamp((t - CUT) / 0.5)) - ease(clamp((t - (CYCLE - 1.25)) / 0.5));
+    roadMat.opacity = 0.06 * (ease(clamp((t - 4.0) / 0.8)) - ease(clamp((t - BACK) / 0.6)));
+    const hv = ease(clamp((t - 7.7) / 0.7)) - ease(clamp((t - BACK) / 0.5));
+    homeMat.opacity = roofMat.opacity = 0.94 * hv; home.visible = hv > 0.01;
+
     for (let i = 0; i < N; i++) {
       const s = S[i];
       const st = STAGE_T[s.stage] + s.rank * STAGE_SPREAD[s.stage];
@@ -179,20 +246,19 @@ export function mount(host) {
       const back = ease(clamp((t - (BACK + (1 - s.g) * BACK_SPREAD)) / MOVE));
       const k = out - back;
       A.copy(s.ta).lerp(s.pa, k); B.copy(s.tb).lerp(s.pb, k);
-      // lift a little mid-flight so pieces travel in 3D, not flat
-      const lift = Math.sin(k * Math.PI) * (0.9 + s.g * 0.8);
+      const lift = Math.sin(k * Math.PI) * (0.8 + s.g * 0.7);
       A.y += lift; B.y += lift;
-      let grow = 1;
-      if (first) grow = ease(clamp((t - s.tx * 0.7) / 0.5)); // first visit: the name writes itself in
-      dir.subVectors(B, A); const len = dir.length() * grow;
-      mid.copy(A).addScaledVector(dir, 0.5 * grow);
-      if (len > 1e-5) q.setFromUnitVectors(up, dir.normalize()); else q.identity();
-      const th = lerp(0.11, 0.06, k);
-      sc.set(th, Math.max(1e-4, len), th);
-      m4.compose(mid, q, sc); mesh.setMatrixAt(i, m4);
-      col.copy(INK).lerp(s.color, k); mesh.setColorAt(i, col);
+      // a clean gap appears when the name is cut; the joins close again on landing
+      const shrink = Math.max(0.05, 1 - 0.3 * cut * (1 - k) - 0.25 * Math.sin(k * Math.PI));
+      M.addVectors(A, B).multiplyScalar(0.5);
+      A.sub(M).multiplyScalar(shrink).add(M); B.sub(M).multiplyScalar(shrink).add(M);
+      const o = i * 6;
+      pos[o] = A.x; pos[o + 1] = A.y; pos[o + 2] = A.z; pos[o + 3] = B.x; pos[o + 4] = B.y; pos[o + 5] = B.z;
+      const c = s.color, r = lerp(INK.r, c.r, k), g = lerp(INK.g, c.g, k), bl = lerp(INK.b, c.b, k);
+      col[o] = col[o + 3] = r; col[o + 1] = col[o + 4] = g; col[o + 2] = col[o + 5] = bl;
     }
-    mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true;
+    posBuf.array.set(pos); posBuf.needsUpdate = true;
+    colBuf.array.set(col); colBuf.needsUpdate = true;
     renderer.render(scene, camera);
   }
 
@@ -201,8 +267,7 @@ export function mount(host) {
     if (frozen) return;
     if (!t0) t0 = now;
     let t = (now - t0) / 1000;
-    if (first && t > INTRO + 0.4) { /* intro done */ }
-    if (t > CYCLE) { t0 = now; t = 0; first = false; }
+    if (t > CYCLE) { t0 = now; t = 0; }
     pose(t);
     if (visible && !still()) raf = requestAnimationFrame(frame);
   }
@@ -217,11 +282,12 @@ export function mount(host) {
   }
   new IntersectionObserver(es => {
     visible = es[0].isIntersecting;
-    if (!visible) { pausedAt = performance.now(); } else { if (pausedAt && t0) t0 += performance.now() - pausedAt; pausedAt = 0; kick(); }
+    if (!visible) pausedAt = performance.now();
+    else { if (pausedAt && t0) t0 += performance.now() - pausedAt; pausedAt = 0; kick(); }
   }, { threshold: 0.15 }).observe(host);
   window.addEventListener('resize', () => { size(); if (!raf) pose(0); });
   window.addEventListener('sbe:motion', sync);
   sync(); size(); pose(0);
   if (window.ResizeObserver) new ResizeObserver(() => { size(); if (!raf) pose(0); }).observe(canvas);
-  return { pose: t => { frozen = true; first = false; pose(t); }, N };
+  return { pose: t => { frozen = true; pose(t); }, N };
 }

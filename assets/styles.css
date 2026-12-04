@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Sri Balaji Estates — design system
+   Sri Balaji Estates: design system
    ========================================================================== */
 :root{
   --ink:#0e1320;--ink-2:#151c2b;--ink-3:#1f2839;
@@ -19,7 +19,7 @@
 }
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--header-h) + 16px)}
-body{margin:0;font-family:var(--sans);font-size:16px;line-height:1.65;color:var(--text);background:var(--paper);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{margin:0;font-family:var(--sans);font-size:16px;line-height:1.65;font-variation-settings:"SOFT" 0,"WONK" 0;font-feature-settings:"kern" 1;text-rendering:optimizeLegibility;color:var(--text);background:var(--paper);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 body.locked{overflow:hidden}
 img,svg{max-width:100%;display:block}
 a{color:inherit;text-decoration:none}
@@ -31,8 +31,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* Type ------------------------------------------------------------------- */
-h1,h2,h3,h4{font-family:var(--serif);font-weight:400;line-height:1.06;letter-spacing:-.02em;margin:0 0 .5em;font-optical-sizing:auto}
-.display{font-size:clamp(2.7rem,7.2vw,6.6rem);letter-spacing:-.035em}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:400;line-height:1.06;letter-spacing:-.012em;margin:0 0 .5em;font-optical-sizing:auto}
+.display{font-size:clamp(2.7rem,7.2vw,6.6rem);letter-spacing:-.018em;font-variation-settings:"opsz" 96,"SOFT" 0,"WONK" 0}
 .h1{font-size:clamp(2.3rem,5.4vw,4.6rem)}
 .h2{font-size:clamp(2rem,4.2vw,3.5rem)}
 .h3{font-size:clamp(1.35rem,2vw,1.7rem);line-height:1.15}
@@ -342,7 +342,7 @@ a.c-item:hover{border-color:var(--gold);transform:translateX(4px)}
 /* Concierge (agent) ------------------------------------------------------ */
 .concierge{display:grid;grid-template-columns:320px 1fr;gap:28px;align-items:start}
 .run-panel{position:sticky;top:calc(var(--header-h) + 24px);background:var(--ink);color:var(--white);border-radius:22px;padding:26px;border:1px solid var(--line-dark)}
-.run-panel h3{font-size:1.25rem;margin-bottom:6px}
+.run-panel h3,.run-panel .run-h{font-size:1.25rem;margin-bottom:6px}
 .run-panel>p{font-size:.86rem;color:var(--muted-dark);margin-bottom:20px}
 .run-steps{list-style:none;margin:0;padding:0;display:grid;gap:4px;position:relative}
 .run-steps li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;padding:10px 0;color:var(--muted-dark);font-size:.9rem;transition:color .3s}
@@ -510,7 +510,7 @@ main{overflow-x:clip}
 .cover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(22px,3vw,34px);color:#fff;overflow:hidden;background:radial-gradient(110% 90% at 88% 0%,rgba(207,168,98,.24),transparent 58%),linear-gradient(155deg,#1c2536 0%,#0e1320 70%)}
 .cover::after{content:"";position:absolute;inset:12px;border:1px solid rgba(207,168,98,.3);border-radius:12px;pointer-events:none}
 .cover .k{font-size:.7rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-2)}
-.cover .n{font-family:var(--serif);font-style:italic;font-weight:300;font-size:clamp(3.4rem,6vw,5.4rem);line-height:.9;color:var(--gold)}
+.cover .n{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(3.4rem,6vw,5.4rem);line-height:.9;color:var(--gold)}
 .cover .t{font-family:var(--serif);font-size:clamp(1.25rem,2vw,1.65rem);line-height:1.2;max-width:17ch;margin:0}
 .cover .tags{display:flex;flex-wrap:wrap;gap:6px}
 .cover .tags span{font-size:.72rem;padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.2);color:#dfe3ea}
@@ -709,3 +709,8 @@ em.accent,.accent{color:var(--gold-mid)}
   .hw-line i{transform-origin:50% 0;transform:scaleY(var(--p,0));width:100%;height:100%}
   .hw-dot{top:4px}
 }
+
+/* Typography finish: calm Fraunces (no wonky forms), balanced headings, no orphaned last words */
+h1:not(.display),h2,h3,h4,.quote,.foot-lead{text-wrap:balance}
+p,li,.lead{text-wrap:pretty}
+@media (max-width:760px){.display{font-variation-settings:"opsz" 48,"SOFT" 0,"WONK" 0;letter-spacing:-.012em}}

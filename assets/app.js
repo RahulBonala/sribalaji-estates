@@ -1,4 +1,4 @@
-/* Sri Balaji Estates — site interactions */
+/* Sri Balaji Estates: site interactions */
 (function () {
   'use strict';
   var doc = document.documentElement;
@@ -163,7 +163,7 @@
       var d = new FormData(form);
       var body = 'Name: ' + d.get('name') + '\nPhone: ' + d.get('phone') + (d.get('email') ? '\nEmail: ' + d.get('email') : '') +
         '\nInterested in: ' + d.get('interest') + (d.get('contact') ? '\nPreferred contact: ' + d.get('contact') : '') + '\n\n' + (d.get('message') || '');
-      var href = 'mailto:info@sribalajiestates.com?subject=' + encodeURIComponent('Property enquiry — ' + d.get('interest')) + '&body=' + encodeURIComponent(body);
+      var href = 'mailto:info@sribalajiestates.com?subject=' + encodeURIComponent('Property enquiry: ' + d.get('interest')) + '&body=' + encodeURIComponent(body);
       form.hidden = true;
       var s = $('#form-success'); s.classList.add('show'); $('#mail-link', s).href = href; s.focus();
       window.location.href = href;

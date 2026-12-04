@@ -1,4 +1,4 @@
-# Sri Balaji Estates — redesigned website
+# Sri Balaji Estates: redesigned website
 
 A static, responsive site (HTML, CSS and vanilla JS). There is no framework and no build step is needed to host it.
 

@@ -1,13 +1,76 @@
 {
   "cleanUrls": true,
   "redirects": [
-    { "source": "/about/", "destination": "/about", "permanent": true },
-    { "source": "/properties/", "destination": "/properties", "permanent": true },
-    { "source": "/services/", "destination": "/services", "permanent": true },
-    { "source": "/menu/", "destination": "/explore", "permanent": true },
-    { "source": "/blog/", "destination": "/insights", "permanent": true },
-    { "source": "/contact/", "destination": "/contact", "permanent": true },
-    { "source": "/blog/dtcp-approved-open-plots-khammam.html", "destination": "/guide-dtcp-open-plots", "permanent": true },
-    { "source": "/blog/choosing-property-khammam.html", "destination": "/guide-choosing-property-khammam", "permanent": true }
+    {
+      "source": "/about/",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/properties/",
+      "destination": "/properties",
+      "permanent": true
+    },
+    {
+      "source": "/services/",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/menu/",
+      "destination": "/explore",
+      "permanent": true
+    },
+    {
+      "source": "/blog/",
+      "destination": "/insights",
+      "permanent": true
+    },
+    {
+      "source": "/contact/",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/blog/dtcp-approved-open-plots-khammam.html",
+      "destination": "/guide-dtcp-open-plots",
+      "permanent": true
+    },
+    {
+      "source": "/blog/choosing-property-khammam.html",
+      "destination": "/guide-choosing-property-khammam",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-s2V52quzhdzQA3h7N3D7X9lUvYU+wzcvofNDoiA/GQM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'; upgrade-insecure-requests"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        }
+      ]
+    }
   ]
 }

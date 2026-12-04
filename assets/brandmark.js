@@ -1,4 +1,4 @@
-/* Sri Balaji Estates — animated brand mark
+/* Sri Balaji Estates: animated brand mark
    One continuous timeline that combines the two reference animations:
      name → gold lines → house emblem → full lockup (house + name)
      → back to emblem → lines → name, and around again.
@@ -14,7 +14,7 @@
     light: { text: '#0e1320', line: '#9a7533' },
     dark: { text: '#f5f1e8', line: '#cfa862' }
   };
-  // House emblem (centred on x = 320) — from the reference animation
+  // House emblem (centred on x = 320), from the reference animation
   var HOUSE = {
     roofL: [275, 114, 320, 76], roofR: [320, 76, 365, 114], spire: [320, 62, 320, 76],
     wallL: [286, 105, 286, 150], wallR: [354, 105, 354, 150], base: [286, 150, 354, 150],

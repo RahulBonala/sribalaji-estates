@@ -1,4 +1,4 @@
-/* Sri Balaji Estates — Property Concierge
+/* Sri Balaji Estates: Property Concierge
    A guided, rule-based agent workflow that runs entirely in the browser.
    It never invents listings, prices or availability: it turns the buyer's
    answers into a brief, a due-diligence plan drawn from the company's own
@@ -17,7 +17,7 @@
   /* Question flow -------------------------------------------------------- */
   var Q = [
     { id: 'purpose', step: 0, kind: 'single', label: 'Choose one',
-      ask: ['Hello! I\'m the Sri Balaji Estates Property Concierge.', 'I\'ll ask a few quick questions, then build you a personal property brief, a due-diligence checklist and a site-visit plan. Nothing is sent anywhere until you choose to.', 'First — what do you want this property to do for you?'],
+      ask: ['Hello! I\'m the Sri Balaji Estates Property Concierge.', 'I\'ll ask a few quick questions, then build you a personal property brief, a due-diligence checklist and a site-visit plan. Nothing is sent anywhere until you choose to.', 'First, what do you want this property to do for you?'],
       opts: [['home', 'Build or buy a home to live in'], ['invest', 'Long-term land investment'], ['commercial', 'Commercial or business use'], ['unsure', 'Still exploring']] },
     { id: 'timeline', step: 0, kind: 'single', label: 'Choose one',
       ask: ['Helpful. What\'s your timeline?'],
@@ -26,7 +26,7 @@
       ask: ['Which property category are you leaning towards?'],
       opts: [['plots', 'DTCP-approved open plot'], ['residential', 'Residential property'], ['commercial', 'Commercial property'], ['decide', 'Help me decide']] },
     { id: 'budget', step: 1, kind: 'text', label: 'Type a range, or skip', placeholder: 'e.g. ₹20–30 lakh', skip: 'Prefer to discuss',
-      ask: ['What budget range are you working with? A range works better than a single number — and remember to keep room for registration, taxes and verification costs.'] },
+      ask: ['What budget range are you working with? A range works better than a single number. Remember to keep room for registration, taxes and verification costs.'] },
     { id: 'priorities', step: 1, kind: 'multi', label: 'Pick any that matter, then continue',
       ask: ['What matters most about the location? Pick as many as apply.'],
       opts: [['schools', 'Schools, healthcare & daily needs'], ['commute', 'Commute to work'], ['mainroad', 'Main-road access'], ['growth', 'Growth corridor potential'], ['quiet', 'Quiet neighbourhood'], ['frontage', 'Frontage & visibility'], ['resale', 'Easy to resell later']] },
@@ -42,11 +42,11 @@
     priorities: { schools: 'Schools, healthcare & daily needs', commute: 'Commute to work', mainroad: 'Main-road access', growth: 'Growth corridor potential', quiet: 'Quiet neighbourhood', frontage: 'Frontage & visibility', resale: 'Easy to resell later' }
   };
   var PATH = {
-    plots: { title: 'DTCP-Approved Open Plots', interest: 'DTCP-approved open plots', link: 'properties.html#plots',
+    plots: { title: 'DTCP-Approved Open Plots', interest: 'DTCP-approved open plots', link: '/properties#plots',
       blurb: 'For buyers prioritising plotted development, documentation clarity and long-term flexibility.' },
-    residential: { title: 'Residential Property', interest: 'Residential property', link: 'properties.html#residential',
+    residential: { title: 'Residential Property', interest: 'Residential property', link: '/properties#residential',
       blurb: 'Housing-led opportunities suited to families, end users and long-term ownership goals.' },
-    commercial: { title: 'Commercial Opportunities', interest: 'Commercial property', link: 'properties.html#commercial',
+    commercial: { title: 'Commercial Opportunities', interest: 'Commercial property', link: '/properties#commercial',
       blurb: 'Talk through location, access, intended use and investment objectives before shortlisting.' }
   };
 
@@ -154,10 +154,10 @@
     var r = [];
     if (state.type && state.type !== 'decide') r.push('You chose ' + L.type[state.type].toLowerCase() + ' as your category.');
     if (p === 'plots') {
-      if (state.purpose === 'invest') r.push('Open plots suit a long-term hold and keep future options open — construction, family use or resale.');
+      if (state.purpose === 'invest') r.push('Open plots suit a long-term hold and keep future options open: construction, family use or resale.');
       if (state.purpose === 'home') r.push('With a ' + L.timeline[state.timeline].toLowerCase() + ' horizon, a plot lets you plan construction at your own pace.');
       if (state.purpose === 'unsure') r.push('DTCP-approved open plots are Sri Balaji Estates\' core focus and offer the most flexibility while you decide.');
-      r.push('A plot is flexible, which means it needs a disciplined evaluation — your checklist below covers that.');
+      r.push('A plot is flexible, which means it needs a disciplined evaluation. Your checklist below covers that.');
     }
     if (p === 'residential') r.push('A home you plan to live in soon depends most on approach roads, neighbourhood maturity and access to daily needs.');
     if (p === 'commercial') r.push('Commercial buyers weigh traffic flow, frontage, accessibility and customer movement differently from home buyers.');
@@ -167,20 +167,20 @@
     var c = [];
     if (p === 'plots') {
       c.push('Ask for the project name, layout details, plot number, dimensions, facing, road width and the plot\'s position within the layout.');
-      c.push('Request the DTCP approval information for that specific layout and confirm your plot falls within the approved plan — don\'t rely on a banner or verbal statement.');
+      c.push('Request the DTCP approval information for that specific layout and confirm your plot falls within the approved plan. Don\'t rely on a banner or verbal statement.');
     }
     if (p === 'residential') c.push('Check approach roads, neighbourhood development, utilities and the applicable development rules for the property.');
     if (p === 'commercial') c.push('Evaluate traffic flow, frontage, accessibility, intended customer movement and the development rules that apply to your intended use.');
     c.push('Get a written breakdown of what the quoted price includes, plus registration-related costs, taxes, professional fees and any development or maintenance charges.');
-    if (state.purpose === 'home') c.push('Budget for the whole project — the land or property purchase is only one stage of building and moving in.');
+    if (state.purpose === 'home') c.push('Budget for the whole project. The land or property purchase is only one stage of building and moving in.');
     if (state.purpose === 'invest' || (state.priorities || []).indexOf('growth') > -1) c.push('Treat road expansions, new projects and "growth" claims as items to verify, not promises of appreciation.');
-    if ((state.priorities || []).indexOf('resale') > -1 || state.purpose === 'invest') c.push('Ask what kind of future buyer would want this property — clear access, usable dimensions and clean documents make resale easier.');
-    c.push('Confirm current availability — plot and project inventory changes.');
+    if ((state.priorities || []).indexOf('resale') > -1 || state.purpose === 'invest') c.push('Ask what kind of future buyer would want this property. Clear access, usable dimensions and clean documents make resale easier.');
+    c.push('Confirm current availability, as plot and project inventory changes.');
     c.push('Before paying a booking amount, have the title, approvals and transaction documents independently verified by qualified legal and financial professionals.');
     return c;
   }
   function visitPlan() {
-    var v = ['Visit in daylight and walk the layout — don\'t view it only from a vehicle.',
+    var v = ['Visit in daylight and walk the layout. Don\'t view it only from a vehicle.',
       'Follow the approach route from a recognisable main road and note the width and condition of internal roads.',
       'Check the level of the site relative to the road, drainage patterns and any nearby low-lying areas.',
       'Compare the actual plot or property position with the layout information shared with you.'];
@@ -189,7 +189,7 @@
     if (pr.indexOf('commute') > -1) v.push('Drive the route to work at your real commute time, not just mid-day.');
     if (pr.indexOf('mainroad') > -1) v.push('Note how the property connects to the wider road network from a major junction.');
     if (pr.indexOf('growth') > -1) v.push('Look at surrounding development, nearby open land and the general activity around the area.');
-    if (pr.indexOf('quiet') > -1) v.push('Observe surrounding land use and activity — ideally at two different times of day.');
+    if (pr.indexOf('quiet') > -1) v.push('Observe surrounding land use and activity, ideally at two different times of day.');
     if (pr.indexOf('frontage') > -1) v.push('Watch traffic flow and visibility at the frontage during busy hours.');
     v.push('Take your own notes and photos, and revisit at a different time or after rain if you can.');
     return v;
@@ -212,10 +212,10 @@
     var tasks = [
       [2, 'Analysing your goal, timeline and budget…', 'Brief compiled'],
       [2, 'Matching against Sri Balaji Estates property pathways…', 'Best-fit pathway: ' + PATH[p].title],
-      [3, 'Drafting a due-diligence checklist from our buyer guides…', 'Checklist ready — ' + checklist(p).length + ' items'],
+      [3, 'Drafting a due-diligence checklist from our buyer guides…', 'Checklist ready: ' + checklist(p).length + ' items'],
       [4, 'Planning what to inspect on your site visit…', 'Site-visit plan ready']
     ];
-    botSay(['Thanks — I have what I need. Working on your plan now.']).then(function () {
+    botSay(['Thanks, I have what I need. Working on your plan now.']).then(function () {
       var wl = h('ul', { 'class': 'work-log', 'aria-live': 'polite' });
       add(h('div', { 'class': 'msg bot' }, [wl]));
       return tasks.reduce(function (pr, t) {
@@ -253,7 +253,7 @@
       block('Site-visit plan', [list(visitPlan())]),
       block('Compare three options side by side', [h('p', { 'class': 'small muted', text: 'Looking at one property alone hides the trade-offs. Score each shortlisted option on the same criteria:' }),
         list(['Total estimated cost (not just the quoted price)', 'Plot size and usable dimensions', 'Approval and document status', 'Road access and distance to key locations', 'Surrounding development', 'Fit with your purpose and ' + L.timeline[state.timeline].toLowerCase() + ' horizon'])]),
-      h('p', { 'class': 'small muted', text: 'This plan is general guidance generated from your answers and Sri Balaji Estates\' buyer guides. It is not legal, tax or financial advice, and it does not confirm availability or pricing — the team will share current, project-specific information.' })
+      h('p', { 'class': 'small muted', text: 'This plan is general guidance generated from your answers and Sri Balaji Estates\' buyer guides. It is not legal, tax or financial advice, and it does not confirm availability or pricing. The team will share current, project-specific information.' })
     ]);
     add(h('div', { 'class': 'msg bot', style: 'max-width:100%;width:100%;background:none;padding:0' }, [rep]));
   }
@@ -281,18 +281,18 @@
     busy = true; clearInput();
     var text = draft(p);
     try { sessionStorage.setItem('sbe-brief', JSON.stringify({ name: state.name, phone: state.phone, interest: PATH[p].interest, message: text })); } catch (e) { /* ignore */ }
-    botSay(['Here\'s your enquiry, ready to go. Choose how you\'d like to send it — or save the whole plan as a PDF.']).then(function () {
+    botSay(['Here\'s your enquiry, ready to go. Choose how you\'d like to send it, or save the whole plan as a PDF.']).then(function () {
       setStep(6);
-      var mail = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('Property enquiry — ' + PATH[p].title) + '&body=' + encodeURIComponent(text);
+      var mail = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('Property enquiry: ' + PATH[p].title) + '&body=' + encodeURIComponent(text);
       add(h('div', { 'class': 'msg bot', style: 'max-width:100%;width:100%;background:none;padding:0' }, [
         block('Prepared enquiry', [
           h('pre', { 'class': 'draft', text: text }),
           h('div', { 'class': 'actions' }, [
             h('a', { 'class': 'btn sm', href: mail }, ['Email the team ', h('span', { 'class': 'arr', text: '→' })]),
-            h('a', { 'class': 'btn sm dark', href: 'contact.html?from=concierge' }, ['Use enquiry form']),
+            h('a', { 'class': 'btn sm dark', href: '/contact?from=concierge' }, ['Use enquiry form']),
             h('a', { 'class': 'btn sm line', href: 'tel:' + PHONE, text: 'Call ' + PHONE_LABEL }),
             h('button', { type: 'button', 'class': 'btn sm line', text: 'Copy text', on: { click: function () {
-              (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { window.SBEtoast && window.SBEtoast('Enquiry copied'); }, function () { window.SBEtoast && window.SBEtoast('Copy not available — select the text instead'); });
+              (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { window.SBEtoast && window.SBEtoast('Enquiry copied'); }, function () { window.SBEtoast && window.SBEtoast('Copy not available. Select the text instead.'); });
             } } }),
             h('button', { type: 'button', 'class': 'btn sm line no-print', text: 'Save plan as PDF', on: { click: function () { window.print(); } } })
           ])

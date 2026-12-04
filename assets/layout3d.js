@@ -1,4 +1,4 @@
-/* Sri Balaji Estates — illustrative plotted layout in 3D.
+/* Sri Balaji Estates: illustrative plotted layout in 3D.
    A scale-model style scene that assembles as the section scrolls through
    the viewport: boundary → roads → plots → green space → homes.
    No scroll hijacking: progress is read from the section's position only. */

@@ -10,6 +10,8 @@ Each page file starts with metadata comments:
     <!--solid: 1   (optional: solid header from the top)-->
     <!--scripts: concierge.js   (optional extra scripts)-->
 """
+import base64
+import hashlib
 import json
 import pathlib
 import re
@@ -96,17 +98,24 @@ HEAD = '''<!doctype html>
 <meta name="description" content="{desc}">
 <meta name="theme-color" content="#0e1320">
 <link rel="canonical" href="{url}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="{ogtype}">
 <meta property="og:site_name" content="Sri Balaji Estates">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{site}/assets/images/hero-property.jpg">
+<meta property="og:image" content="{site}/assets/images/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A modern villa at dusk, Sri Balaji Estates, Khammam">
+<meta property="og:locale" content="en_IN">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{site}/assets/images/og-image.jpg">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..600,0..100,0..1;1,9..144,300..600,0..100,0..1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/styles.css">
 <script>document.documentElement.classList.add('js');try{{if(localStorage.getItem('sbe-motion')==='off')document.documentElement.classList.add('motion-off')}}catch(e){{}}</script>
 <script type="application/ld+json">{ld}</script>
@@ -127,7 +136,7 @@ def header(active, solid):
     )
     return f'''<header class="site-header{' solid' if solid else ''}">
   <div class="wrap nav">
-    <a class="brand" href="index.html">{LOGO_MARK}<span><b>SRI BALAJI</b> <small>ESTATES</small><span class="sr-only"> — home</span></span></a>
+    <a class="brand" href="index.html">{LOGO_MARK}<span><b>SRI BALAJI</b> <small>ESTATES</small><span class="sr-only">, home</span></span></a>
     <nav aria-label="Main"><ul class="menu">{items}</ul></nav>
     <div class="nav-cta">
       <a class="tel" href="tel:+918247665909">{ICONS["phone"]}+91 82476 65909</a>
@@ -193,18 +202,43 @@ def footer(active):
 '''
 
 
-def ld_json(title, desc, url):
-    return json.dumps({
-        "@context": "https://schema.org",
-        "@graph": [
-            {"@type": "RealEstateAgent", "@id": SITE + "/#org", "name": "Sri Balaji Estates", "url": SITE + "/",
-             "telephone": "+91 82476 65909", "email": "info@sribalajiestates.com",
-             "logo": SITE + "/assets/logo.svg", "image": SITE + "/assets/images/hero-property.jpg",
-             "address": {"@type": "PostalAddress", "addressLocality": "Khammam", "addressRegion": "Telangana", "addressCountry": "IN"},
-             "areaServed": "Khammam, Telangana"},
-            {"@type": "WebPage", "name": title, "description": desc, "url": url, "publisher": {"@id": SITE + "/#org"}},
-        ],
-    }, ensure_ascii=False)
+def ld_json(title, desc, url, crumb=None, article=None):
+    graph = [
+        {"@type": "RealEstateAgent", "@id": SITE + "/#org", "name": "Sri Balaji Estates", "url": SITE + "/",
+         "telephone": "+91 82476 65909", "email": "info@sribalajiestates.com",
+         "logo": SITE + "/assets/logo.svg", "image": SITE + "/assets/images/og-image.jpg",
+         "address": {"@type": "PostalAddress", "addressLocality": "Khammam", "addressRegion": "Telangana", "addressCountry": "IN"},
+         "areaServed": "Khammam, Telangana"},
+        {"@type": "WebSite", "@id": SITE + "/#site", "name": "Sri Balaji Estates", "url": SITE + "/", "inLanguage": "en-IN",
+         "publisher": {"@id": SITE + "/#org"}},
+        {"@type": "WebPage", "@id": url + "#page", "name": title, "description": desc, "url": url, "inLanguage": "en-IN",
+         "isPartOf": {"@id": SITE + "/#site"}, "publisher": {"@id": SITE + "/#org"}},
+    ]
+    if crumb:
+        items = [{"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"}]
+        if article:
+            items.append({"@type": "ListItem", "position": 2, "name": "Insights", "item": SITE + "/insights"})
+        items.append({"@type": "ListItem", "position": len(items) + 1, "name": crumb, "item": url})
+        graph.append({"@type": "BreadcrumbList", "itemListElement": items})
+    if article:
+        graph.append({"@type": "Article", "headline": article, "description": desc, "url": url, "inLanguage": "en-IN",
+                      "mainEntityOfPage": {"@id": url + "#page"}, "image": SITE + "/assets/images/og-image.jpg",
+                      "author": {"@id": SITE + "/#org"}, "publisher": {"@id": SITE + "/#org"}})
+    return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False)
+
+
+PAGES = ["index", "about", "properties", "services", "explore", "insights", "concierge", "contact",
+         "guide-dtcp-open-plots", "guide-choosing-property-khammam"]
+
+
+def clean_links(html):
+    """Point internal links at the clean URLs Vercel serves (cleanUrls), so no click goes through a redirect."""
+    def fix(m):
+        name, rest = m.group(1), m.group(2) or ""
+        if name not in PAGES:
+            return m.group(0)
+        return 'href="' + ("/" if name == "index" else "/" + name) + rest + '"'
+    return re.sub(r'href="([a-z0-9-]+)\.html([?#][^"]*)?"', fix, html)
 
 
 def build():
@@ -219,17 +253,57 @@ def build():
             body = body.replace("{{cover:%s}}" % k, v)
         assert "{{" not in body, f"unreplaced placeholder in {src.name}"
         out = meta["out"]
-        url = SITE + "/" + ("" if out == "index.html" else out)
+        url = SITE + "/" + ("" if out == "index.html" else out[:-5])
         scripts = '<script src="assets/app.js" defer></script>\n<script src="assets/brandmark.js" defer></script>\n'
         for s in filter(None, meta.get("scripts", "").split()):
             scripts += f'<script src="assets/{s}" defer></script>\n'
-        html = (HEAD.format(title=meta["title"], desc=meta["desc"], url=url, site=SITE, ld=ld_json(meta["title"], meta["desc"], url))
+        crumb = meta.get("crumb")
+        article = meta.get("article")
+        html = (HEAD.format(title=meta["title"], desc=meta["desc"], url=url, site=SITE, ogtype="article" if article else "website",
+                            ld=ld_json(meta["title"], meta["desc"], url, crumb, article))
                 + header(meta.get("nav", ""), meta.get("out") != "index.html")
                 + '<main id="main">\n' + body.strip() + "\n</main>\n"
                 + footer(meta.get("nav", "")) + scripts + "</body>\n</html>\n")
+        html = clean_links(html)
         (ROOT / out).write_text(html, encoding="utf-8")
         count += 1
+    write_headers()
     print(f"Built {count} pages")
+
+
+def write_headers():
+    """Security headers for Vercel. The CSP pins every inline script by hash, so it is recomputed on each build."""
+    hashes = set()
+    for page in ROOT.glob("*.html"):
+        for code in re.findall(r"<script>(.*?)</script>", page.read_text(encoding="utf-8"), re.S):
+            hashes.add("'sha256-" + base64.b64encode(hashlib.sha256(code.encode()).digest()).decode() + "'")
+    csp = "; ".join([
+        "default-src 'self'",
+        "script-src 'self' " + " ".join(sorted(hashes)),
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+        "font-src 'self' https://fonts.gstatic.com",
+        "img-src 'self' data:",
+        "media-src 'self'",
+        "connect-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self' mailto:",
+        "frame-ancestors 'none'",
+        "upgrade-insecure-requests",
+    ])
+    cfg_path = ROOT / "vercel.json"
+    cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+    cfg["headers"] = [
+        {"source": "/(.*)", "headers": [
+            {"key": "Content-Security-Policy", "value": csp},
+            {"key": "X-Content-Type-Options", "value": "nosniff"},
+            {"key": "X-Frame-Options", "value": "DENY"},
+            {"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"},
+            {"key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"},
+            {"key": "Cross-Origin-Opener-Policy", "value": "same-origin"},
+        ]},
+    ]
+    cfg_path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
