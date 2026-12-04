@@ -14,22 +14,22 @@
     clearTimeout(toastEl._t); toastEl._t = setTimeout(function () { toastEl.classList.remove('show'); }, 2600);
   };
 
-  /* Header, progress bar, floating concierge ----------------------------- */
-  var header = $('.site-header'), bar = $('.progress'), fab = $('.fab');
+  /* Header and floating concierge ----------------------------- */
+  var header = $('.site-header'), fab = $('.fab');
   var lastY = window.scrollY, ticking = false;
   function onScroll() {
     var y = window.scrollY, max = doc.scrollHeight - window.innerHeight;
-    if (bar) bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max) : 0) + ')';
     if (header) {
       var sc = y > 40;
       if (sc !== header._sc) { header._sc = sc; header.classList.toggle('scrolled', sc); }
     }
     if (fab) fab.classList.toggle('show', y > 500);
-    parallax(); rails(); steppers();
+    parallax(); rails(); rails2();
     lastY = y; ticking = false;
   }
   window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   window.addEventListener('resize', onScroll);
+  window.addEventListener('sbe:motion', function () { requestAnimationFrame(onScroll); });
 
   /* Mobile drawer -------------------------------------------------------- */
   var burger = $('.burger'), drawer = $('.drawer');
@@ -177,103 +177,104 @@
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { window.SBEtoast('Copied: ' + t); }, function () { window.SBEtoast(t); });
   });
 
-  /* Scroll steppers ------------------------------------------------------
-     Large screens: the section pins and each wheel/trackpad gesture advances
-     exactly one step (scroll position stays in sync, so keyboard, scrollbar
-     and back-scrolling all work). Small screens and reduced motion: normal
-     scrolling, each item checks off as it reaches the middle of the screen. */
-  var stepperEls = $$('[data-stepper]');
-  var SM = [];
-  stepperEls.forEach(function (sec) {
-    var items = $$('.stepper-list > li', sec);
-    SM.push({ sec: sec, track: $('.pin-track', sec), items: items, states: items.length + 1, cur: -1,
-      num: $('[data-step-num]', sec), meter: $('.step-count .meter i', sec) });
-  });
-  var pinMode = false;
-  function canPin() {
-    return !reduce && window.innerWidth > 1024 && window.innerHeight >= 680 && window.matchMedia('(pointer: fine)').matches;
-  }
-  function stepLen() { return Math.round(window.innerHeight * 0.55); }
-  function layoutSteppers() {
-    pinMode = canPin();
-    SM.forEach(function (m) {
-      m.sec.classList.toggle('pinned', pinMode);
-      m.track.style.height = pinMode ? (window.innerHeight + (m.states - 1) * stepLen()) + 'px' : '';
+  /* How-we-help rail: the line fills as the section scrolls past ------------ */
+  var rail = $('[data-rail]'), railFill = rail && $('[data-rail-fill]', rail), railItems = rail ? $$('.hw > li', rail) : [];
+  function rails2() {
+    if (!rail) return;
+    var r = rail.getBoundingClientRect(), vh = window.innerHeight;
+    var p = Math.max(0, Math.min(1, (vh * 0.8 - r.top) / (r.height * 0.9)));
+    if (reduce || doc.classList.contains('motion-off')) p = r.top < vh ? 1 : 0;
+    railFill.style.setProperty('--p', p.toFixed(3));
+    var mobile = window.innerWidth <= 860;
+    railItems.forEach(function (li, i) {
+      var lit = mobile ? li.getBoundingClientRect().top < vh * 0.75 : p > 0 && p >= i / railItems.length * 0.98;
+      li.classList.toggle('lit', lit);
     });
   }
-  function secTop(m) { return m.track.getBoundingClientRect().top + window.scrollY; }
-  function setState(m, k) {
-    if (k === m.cur) return;
-    m.cur = k;
-    m.items.forEach(function (li, i) {
-      li.classList.toggle('done', i < k);
-      li.classList.toggle('active', i === k);
-      if (i === k) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
-    });
-    var shown = Math.min(k + 1, m.items.length);
-    if (m.num) m.num.textContent = (shown < 10 ? '0' : '') + shown;
-    if (m.meter) m.meter.style.width = (shown / m.items.length * 100) + '%';
-  }
-  var wheelLock = false, quietT, minUntil = 0, lastWheel = 0, lastInside = false;
-  function steppers() {
-    if (wheelLock) return;
-    var vh = window.innerHeight;
-    SM.forEach(function (m) {
-      if (pinMode) {
-        var k = Math.round((window.scrollY - secTop(m)) / stepLen());
-        setState(m, Math.max(0, Math.min(m.states - 1, k)));
-      } else {
-        // count items whose top has passed 62% of the viewport
-        var n = 0, last = m.items[m.items.length - 1];
-        m.items.forEach(function (li) { if (li.getBoundingClientRect().top < vh * 0.62) n++; });
-        var k = Math.max(0, n - 1);
-        if (last.getBoundingClientRect().bottom < vh * 0.45) k = m.states - 1; // all done once the list has passed
-        setState(m, k);
-      }
-    });
-  }
-  function release() {
-    clearTimeout(quietT);
-    quietT = setTimeout(function () {
-      var wait = minUntil - Date.now();
-      if (wait > 0) quietT = setTimeout(function () { wheelLock = false; }, wait); else wheelLock = false;
-    }, 180);
-  }
-  window.addEventListener('wheel', function (e) {
-    if (!pinMode || !SM.length || e.ctrlKey) return;
-    var y = window.scrollY, dir = e.deltaY > 0 ? 1 : e.deltaY < 0 ? -1 : 0;
-    if (!dir) return;
-    var now = Date.now(), sameGesture = now - lastWheel < 200;
-    lastWheel = now;
-    for (var i = 0; i < SM.length; i++) {
-      var m = SM[i], top = secTop(m), end = top + (m.states - 1) * stepLen();
-      if (y < top - 2 || y > end + 2) continue;
-      var entering = sameGesture && !lastInside;
-      lastInside = true;
-      if (wheelLock) { e.preventDefault(); release(); return; }
-      var pos = (y - top) / stepLen(), next;
-      if (entering) next = dir > 0 ? 0 : m.states - 1; // a gesture that carries you in lands on the first (or last) step
-      else next = Math.abs(pos - Math.round(pos)) < 0.02 ? Math.round(pos) + dir : (dir > 0 ? Math.ceil(pos) : Math.floor(pos));
-      if (next < 0 || next > m.states - 1) return; // leave the section naturally
-      e.preventDefault();
-      wheelLock = true; minUntil = Date.now() + 650;
-      setState(m, next);
-      window.scrollTo({ top: top + next * stepLen(), behavior: 'smooth' });
-      release();
-      return;
+
+  /* Concierge preview: auto-plays through the six steps while visible ------ */
+  $$('[data-demo]').forEach(function (demo) {
+    var tabs = $$('[role="tab"]', demo), panels = $$('[role="tabpanel"]', demo), pauseB = $('[data-demo-pause]', demo);
+    var DUR = 4200, cur = 0, t0 = 0, elapsed = 0, raf = 0, inView = false, userPaused = false, hover = false;
+    function still() { return reduce || doc.classList.contains('motion-off'); }
+    function show(k, focus) {
+      cur = (k + tabs.length) % tabs.length; elapsed = 0; t0 = 0;
+      tabs.forEach(function (t, i) {
+        var on = i === cur;
+        t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
+        t.classList.toggle('done', i < cur);
+        $('.bar i', t).style.transform = i < cur ? 'scaleX(1)' : 'scaleX(0)';
+        panels[i].hidden = !on;
+      });
+      if (focus) tabs[cur].focus();
     }
-    lastInside = false;
-  }, { passive: false });
-  layoutSteppers();
-  window.addEventListener('resize', function () { layoutSteppers(); steppers(); });
-  $$('.stepper-list > li', document).forEach(function (li) {
-    li.addEventListener('click', function () {
-      var m = SM.filter(function (x) { return x.items.indexOf(li) > -1; })[0];
-      if (!m) return;
-      var k = m.items.indexOf(li);
-      if (pinMode) window.scrollTo({ top: secTop(m) + k * stepLen(), behavior: 'smooth' }); else setState(m, k);
+    function running() { return inView && !userPaused && !hover && !still(); }
+    function tick(t) {
+      raf = 0;
+      if (!running()) { t0 = 0; return; }
+      if (!t0) t0 = t - elapsed;
+      elapsed = t - t0;
+      var k = Math.min(1, elapsed / DUR);
+      $('.bar i', tabs[cur]).style.transform = 'scaleX(' + k.toFixed(3) + ')';
+      if (k >= 1) show(cur + 1);
+      raf = requestAnimationFrame(tick);
+    }
+    function go() { if (!raf && running()) raf = requestAnimationFrame(tick); }
+    function syncPause() {
+      var p = userPaused || still();
+      pauseB.setAttribute('aria-pressed', p);
+      $('.sr-only', pauseB).textContent = p ? 'Play preview' : 'Pause preview';
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { userPaused = true; syncPause(); show(i); });
+      t.addEventListener('keydown', function (e) {
+        var k = { ArrowRight: 1, ArrowLeft: -1, Home: 'h', End: 'e' }[e.key]; if (!k) return;
+        e.preventDefault(); userPaused = true; syncPause();
+        show(k === 'h' ? 0 : k === 'e' ? tabs.length - 1 : cur + k, true);
+      });
     });
+    pauseB.addEventListener('click', function () {
+      if (still()) { window.SBEtoast('Motion is paused site-wide. Use “Play motion” in the footer.'); return; }
+      userPaused = !userPaused; syncPause(); go();
+    });
+    demo.addEventListener('mouseenter', function () { hover = true; });
+    demo.addEventListener('mouseleave', function () { hover = false; go(); });
+    demo.addEventListener('focusin', function () { hover = true; });
+    demo.addEventListener('focusout', function (e) { if (!demo.contains(e.relatedTarget)) { hover = false; go(); } });
+    new IntersectionObserver(function (es) { inView = es[0].isIntersecting; go(); }, { threshold: 0.4 }).observe(demo);
+    window.addEventListener('sbe:motion', function () { syncPause(); go(); });
+    show(0); syncPause();
   });
+
+  /* 3D line logo in the footer (falls back to the 2D brand mark) ---------- */
+  var b3d = $('[data-brand3d]');
+  if (b3d && !reduce && 'IntersectionObserver' in window) {
+    var hasGL = (function () { try { var c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
+    if (hasGL) {
+      var appSrc2 = ($('script[src*="assets/app.js"]') || {}).src || location.href;
+      var iob = new IntersectionObserver(function (es) {
+        if (!es[0].isIntersecting) return;
+        iob.disconnect();
+        import(new URL('brand3d.js', appSrc2).href).then(function (m) { window.SBEB3D = m.mount(b3d); }).catch(function (e) { console.warn('3D logo unavailable', e); });
+      }, { rootMargin: '500px 0px' });
+      iob.observe(b3d);
+    }
+  }
+
+  /* 3D layout: load Three.js only when the section gets close ------------- */
+  var l3d = $('[data-l3d]');
+  if (l3d && 'IntersectionObserver' in window) {
+    var gl = (function () { try { var c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
+    if (gl) {
+      var appSrc = ($('script[src*="assets/app.js"]') || {}).src || location.href;
+      var io3 = new IntersectionObserver(function (es) {
+        if (!es[0].isIntersecting) return;
+        io3.disconnect();
+        import(new URL('layout3d.js', appSrc).href).then(function (m) { window.SBE3D = m.mount(l3d); }).catch(function (e) { console.warn('3D layout unavailable', e); });
+      }, { rootMargin: '600px 0px' });
+      io3.observe(l3d);
+    }
+  }
 
   /* Villa walkthrough reel ----------------------------------------------- */
   $$('[data-reel]').forEach(function (wrap) {
@@ -329,7 +330,7 @@
       doc.classList.toggle('motion-off');
       try { localStorage.setItem('sbe-motion', motionOff() ? 'off' : 'on'); } catch (e) { /* ignore */ }
       syncMotion();
-      document.dispatchEvent(new CustomEvent('sbe:motion'));
+      document.dispatchEvent(new CustomEvent('sbe:motion', { bubbles: true }));
       window.SBEtoast(motionOff() ? 'Motion paused across the site' : 'Motion resumed');
     });
   });

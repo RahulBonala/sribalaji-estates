@@ -113,7 +113,6 @@ HEAD = '''<!doctype html>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="progress" aria-hidden="true"></div>
 '''
 
 
@@ -164,7 +163,7 @@ def footer(active):
         <div><h2 class="foot-h">Get in touch</h2><ul><li><a href="contact.html">Send an enquiry</a></li><li><a href="contact.html?interest=Site%20visit">Book a site visit</a></li><li><a href="tel:+918247665909">Call the team</a></li></ul></div>
       </nav>
     </div>
-    <div class="foot-mark" data-brandmark="loop" data-tone="light"></div>
+    <div class="foot-mark" data-brand3d data-brandmark="loop" data-tone="light"></div>
     <div class="foot-info">
       <div>
         <p class="foot-name">Sri Balaji Estates</p>
