@@ -1,0 +1,9 @@
+# Old URLs -> new pages (Netlify / Cloudflare Pages format)
+/about/       /about.html       301
+/properties/  /properties.html  301
+/services/    /services.html    301
+/menu/        /explore.html     301
+/blog/        /insights.html    301
+/contact/     /contact.html     301
+/blog/dtcp-approved-open-plots-khammam.html  /guide-dtcp-open-plots.html  301
+/blog/choosing-property-khammam.html         /guide-choosing-property-khammam.html  301

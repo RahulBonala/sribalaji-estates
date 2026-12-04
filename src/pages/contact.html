@@ -1,0 +1,51 @@
+<!--title: Contact Sri Balaji Estates | Khammam Real Estate Enquiries-->
+<!--desc: Contact Sri Balaji Estates in Khammam for property availability, open plots, residential, commercial and site visit enquiries.-->
+<!--nav: contact-->
+<!--out: contact.html-->
+<section class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb" data-reveal><a href="index.html">Home</a><span>/</span><span>Contact</span></nav>
+    <span class="eyebrow" data-reveal>Contact</span>
+    <h1 class="h1 split-words">Tell us what kind of property you are <em class="accent">looking for.</em></h1>
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap contact-grid">
+    <div>
+      <span class="eyebrow" data-reveal>Sri Balaji Estates</span>
+      <h2 class="h2 split-words">Let’s talk property.</h2>
+      <p class="lead" data-reveal>Use the details below for current availability, open-plot enquiries, residential or commercial property questions and site-visit coordination.</p>
+      <div class="c-list" data-stagger>
+        <a class="c-item" href="tel:+918247665909" data-reveal><span class="icon">{{icon:phone}}</span><span><small>Phone</small><b>+91 82476 65909</b></span></a>
+        <a class="c-item" href="mailto:info@sribalajiestates.com" data-reveal><span class="icon">{{icon:mail}}</span><span><small>Email</small><b>info@sribalajiestates.com</b></span></a>
+        <div class="c-item" data-reveal><span class="icon">{{icon:pin}}</span><span><small>Location</small><b>Khammam, Telangana, India</b></span></div>
+      </div>
+      <div class="notice" data-reveal style="margin-top:24px">{{icon:spark}}<span>Not sure what to ask for? The <a class="link" href="concierge.html">Property Concierge</a> builds a brief and enquiry for you in about two minutes.</span></div>
+    </div>
+    <div class="form-card" data-reveal="right">
+      <form id="enquiry-form" novalidate>
+        <p class="notice small" id="prefill-note" hidden style="margin-bottom:20px">{{icon:check}}<span>We’ve filled this in from your Concierge plan. Review it, then send.</span></p>
+        <div class="fields">
+          <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" placeholder="Your name" required><span class="err">Please enter your name.</span></div>
+          <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+91 98765 43210" required><span class="err">Please enter a valid 10-digit phone number.</span></div>
+          <div class="field full"><label for="f-email">Email <span>(optional)</span></label><input id="f-email" name="email" type="email" autocomplete="email" placeholder="you@example.com"><span class="err">Please check your email address.</span></div>
+          <div class="field full"><label for="f-interest">I’m interested in</label>
+            <select id="f-interest" name="interest">
+              <option>DTCP-approved open plots</option><option>Residential property</option><option>Commercial property</option><option>Site visit</option><option>Other enquiry</option>
+            </select></div>
+          <fieldset class="field full" style="border:0;padding:0;margin:0"><legend style="font-size:.82rem;font-weight:600;margin-bottom:8px">Best way to reach you</legend>
+            <div class="radio-chips"><label><input type="radio" name="contact" value="Phone call" checked><span>Phone call</span></label><label><input type="radio" name="contact" value="WhatsApp"><span>WhatsApp</span></label><label><input type="radio" name="contact" value="Email"><span>Email</span></label></div></fieldset>
+          <div class="field full"><label for="f-msg">Message</label><textarea id="f-msg" name="message" placeholder="Tell us your preferred location, budget direction and requirement"></textarea></div>
+        </div>
+        <button class="btn block" type="submit" style="margin-top:22px">Send enquiry <span class="arr">→</span></button>
+        <p class="form-note">Sending opens your email app with your enquiry ready to go to info@sribalajiestates.com. Prefer to talk? Call <a class="link" href="tel:+918247665909">+91 82476 65909</a>.</p>
+      </form>
+      <div class="form-success" id="form-success" tabindex="-1" role="status">
+        <div class="tick"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5 9-10"/></svg></div>
+        <h2 class="h3">Your enquiry is ready</h2>
+        <p class="muted">Your email app should have opened with the message filled in — just press send. If it didn’t open, use the button below or call us.</p>
+        <div class="actions" style="justify-content:center"><a class="btn sm" id="mail-link" href="mailto:info@sribalajiestates.com">Open email again</a><a class="btn sm line" href="tel:+918247665909">Call the team</a></div>
+      </div>
+    </div>
+  </div>
+</section>

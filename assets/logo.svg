@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 120" role="img" aria-label="Sri Balaji Estates">
+<rect width="520" height="120" fill="none"/>
+<g transform="translate(8,10)" fill="none" stroke="#c9a35f" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter">
+  <path d="M12 54L52 18l40 36"/>
+  <path d="M24 49v43h56V49"/>
+  <path d="M40 92V64h24v28"/>
+  <path d="M52 18v-8"/>
+  <circle cx="52" cy="52" r="5" fill="#c9a35f" stroke="none"/>
+</g>
+<g fill="#f7f3ea">
+  <text x="122" y="57" font-family="Georgia,serif" font-size="34" font-weight="700" letter-spacing="1">SRI BALAJI</text>
+  <text x="124" y="88" font-family="Arial,sans-serif" font-size="18" font-weight="600" letter-spacing="8">ESTATES</text>
+</g>
+</svg>

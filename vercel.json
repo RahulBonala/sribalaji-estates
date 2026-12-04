@@ -1,0 +1,13 @@
+{
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/about/", "destination": "/about", "permanent": true },
+    { "source": "/properties/", "destination": "/properties", "permanent": true },
+    { "source": "/services/", "destination": "/services", "permanent": true },
+    { "source": "/menu/", "destination": "/explore", "permanent": true },
+    { "source": "/blog/", "destination": "/insights", "permanent": true },
+    { "source": "/contact/", "destination": "/contact", "permanent": true },
+    { "source": "/blog/dtcp-approved-open-plots-khammam.html", "destination": "/guide-dtcp-open-plots", "permanent": true },
+    { "source": "/blog/choosing-property-khammam.html", "destination": "/guide-choosing-property-khammam", "permanent": true }
+  ]
+}
