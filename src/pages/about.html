@@ -3,7 +3,7 @@
 <!--nav: about-->
 <!--out: about.html-->
 <section class="page-hero with-img">
-  <div class="bg" aria-hidden="true"><img src="assets/images/villa-property.jpg" alt="" width="900" height="540" data-parallax="0.1"></div>
+  <div class="bg" aria-hidden="true"><img src="assets/images/villa-property@2x.jpg" alt="" width="1800" height="1080" data-parallax="0.1"></div>
   <div class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb" data-reveal><a href="index.html">Home</a><span>/</span><span>About</span></nav>
     <span class="eyebrow" data-reveal>Our company</span>
@@ -16,6 +16,10 @@
     <div>
       <span class="eyebrow" data-reveal>Who we are</span>
       <h2 class="h2 split-words">Property guidance with Khammam at the centre.</h2>
+      <div class="brand-stage" data-reveal>
+        <div data-brandmark="intro" data-tone="dark"></div>
+        <button class="replay" type="button" data-brandmark-replay>Replay</button>
+      </div>
     </div>
     <div>
       <p class="lead" data-reveal>Sri Balaji Estates is a real estate company based in Khammam, Telangana. Our focus is DTCP-approved open plots, alongside residential and commercial real estate opportunities.</p>
@@ -40,10 +44,11 @@
 </section>
 
 <section class="sec">
-  <div class="wrap split">
-    <div class="img-stack" data-reveal="scale">
-      <figure class="a"><img src="assets/images/apartment-property.jpg" alt="Contemporary apartment property" width="900" height="534" loading="lazy" data-parallax="0.06"></figure>
-      <figure class="b"><img src="assets/images/interior-property.jpg" alt="Premium residential interior" width="900" height="469" loading="lazy" data-parallax="-0.05"></figure>
+  <div class="wrap split reel-split">
+    <div class="reel" data-reel data-reveal="scale" style="justify-self:center">
+      <video data-src="assets/video/villa-walkthrough.mp4" poster="assets/video/villa-poster.jpg" muted loop playsinline preload="none" aria-label="Villa walkthrough video"></video>
+      <span class="badge">{{icon:home}} Villa walkthrough</span>
+      <div class="ctrl"><button type="button" data-play aria-label="Play video"></button><div class="track" role="presentation"><i></i></div><button type="button" data-mute aria-label="Turn sound on"></button></div>
     </div>
     <div>
       <span class="eyebrow" data-reveal>How we work with you</span>

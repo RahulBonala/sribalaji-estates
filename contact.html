@@ -19,15 +19,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/styles.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('sbe-motion')==='off')document.documentElement.classList.add('motion-off')}catch(e){}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "RealEstateAgent", "@id": "https://sribalajiestates.com/#org", "name": "Sri Balaji Estates", "url": "https://sribalajiestates.com/", "telephone": "+91 82476 65909", "email": "info@sribalajiestates.com", "logo": "https://sribalajiestates.com/assets/logo.svg", "image": "https://sribalajiestates.com/assets/images/hero-property.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Khammam", "addressRegion": "Telangana", "addressCountry": "IN"}, "areaServed": "Khammam, Telangana"}, {"@type": "WebPage", "name": "Contact Sri Balaji Estates | Khammam Real Estate Enquiries", "description": "Contact Sri Balaji Estates in Khammam for property availability, open plots, residential, commercial and site visit enquiries.", "url": "https://sribalajiestates.com/contact.html", "publisher": {"@id": "https://sribalajiestates.com/#org"}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="progress" aria-hidden="true"></div>
-<header class="site-header">
+<header class="site-header solid">
   <div class="wrap nav">
-    <a class="brand" href="index.html" aria-label="Sri Balaji Estates — home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 31 32 12l22 19M17 28v25h30V28M25 53V37h14v16" fill="none" stroke="#cfa862" stroke-width="3.5"/><circle cx="32" cy="30" r="3" fill="#cfa862"/></svg><span><b>SRI BALAJI</b><small>ESTATES</small></span></a>
+    <a class="brand" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 31 32 12l22 19M17 28v25h30V28M25 53V37h14v16" fill="none" stroke="#cfa862" stroke-width="3.5"/><circle cx="32" cy="30" r="3" fill="#cfa862"/></svg><span><b>SRI BALAJI</b> <small>ESTATES</small><span class="sr-only"> — home</span></span></a>
     <nav aria-label="Main"><ul class="menu"><li><a href="about.html">About</a></li><li><a href="properties.html">Properties</a></li><li><a href="services.html">Services</a></li><li><a href="explore.html">Explore</a></li><li><a href="insights.html">Insights</a></li><li><a href="concierge.html">Concierge</a></li><li><a href="contact.html" aria-current=page>Contact</a></li></ul></nav>
     <div class="nav-cta">
       <a class="tel" href="tel:+918247665909"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>+91 82476 65909</a>
@@ -96,26 +96,45 @@
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <p class="big" data-reveal>Let’s find the <a href="contact.html">right ground</a> for you.</p>
-    <div class="foot-grid">
-      <div>
-        <a class="brand" href="index.html" aria-label="Sri Balaji Estates — home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 31 32 12l22 19M17 28v25h30V28M25 53V37h14v16" fill="none" stroke="#cfa862" stroke-width="3.5"/><circle cx="32" cy="30" r="3" fill="#cfa862"/></svg><span><b>SRI BALAJI</b><small>ESTATES</small></span></a>
-        <p>Professional real estate guidance for buyers, investors and families exploring property opportunities in Khammam, Telangana.</p>
+    <div class="foot-top">
+      <div class="foot-intro">
+        <p class="foot-lead">Plots, homes and commercial property in Khammam, with a local team beside you.</p>
+        <a class="btn dark" href="contact.html">Talk to our team <span class="arr">→</span></a>
       </div>
-      <div><h4>Explore</h4><ul><li><a href="properties.html">Properties</a></li><li><a href="services.html">Services</a></li><li><a href="explore.html">Explore menu</a></li><li><a href="concierge.html">Property Concierge</a></li></ul></div>
-      <div><h4>Company</h4><ul><li><a href="about.html">About</a></li><li><a href="insights.html">Insights</a></li><li><a href="contact.html">Contact</a></li></ul></div>
-      <div><h4>Contact</h4><ul><li><a href="tel:+918247665909">+91 82476 65909</a></li><li><a href="mailto:info@sribalajiestates.com">info@sribalajiestates.com</a></li><li>Khammam, Telangana, India</li></ul></div>
+      <nav class="foot-cols" aria-label="Footer">
+        <div><h2 class="foot-h">Explore</h2><ul><li><a href="properties.html">Properties</a></li><li><a href="properties.html#plots">Open plots</a></li><li><a href="services.html">Services</a></li><li><a href="explore.html">Explore menu</a></li></ul></div>
+        <div><h2 class="foot-h">Company</h2><ul><li><a href="about.html">About</a></li><li><a href="insights.html">Insights</a></li><li><a href="index.html#villa">Villa walkthrough</a></li><li><a href="concierge.html">Property Concierge</a></li></ul></div>
+        <div><h2 class="foot-h">Get in touch</h2><ul><li><a href="contact.html">Send an enquiry</a></li><li><a href="contact.html?interest=Site%20visit">Book a site visit</a></li><li><a href="tel:+918247665909">Call the team</a></li></ul></div>
+      </nav>
     </div>
-    <p class="disclaimer">Property availability changes. Information on this website is general guidance, not legal, tax or financial advice. Buyers should independently verify approvals, title and transaction documents with qualified professionals before committing funds.</p>
-    <div class="foot-base"><span>© <span data-year>2026</span> Sri Balaji Estates. All rights reserved.</span><span>Khammam · Telangana</span></div>
+    <div class="foot-mark" data-brandmark="loop" data-tone="light"></div>
+    <div class="foot-info">
+      <div>
+        <p class="foot-name">Sri Balaji Estates</p>
+        <p>Khammam, Telangana, India</p>
+        <p><span class="ci">Phone: <a class="u" href="tel:+918247665909">+91 82476 65909</a></span><span class="sep" aria-hidden="true">·</span><span class="ci">Email: <a class="u" href="mailto:info@sribalajiestates.com">info@sribalajiestates.com</a></span></p>
+      </div>
+      <ul class="foot-tags" aria-label="What we focus on"><li>DTCP-approved open plots</li><li>Residential property</li><li>Commercial property</li><li>Site-visit coordination</li></ul>
+    </div>
+    <div class="foot-legal">
+      <ul><li><a class="u" href="index.html">Home</a></li><li><a class="u" href="properties.html">Properties</a></li><li><a class="u" href="services.html">Services</a></li><li><a class="u" href="insights.html">Insights</a></li><li><a class="u" href="contact.html">Contact</a></li></ul>
+      <p>© <span data-year>2026</span> Sri Balaji Estates. All rights reserved.</p>
+    </div>
+  </div>
+  <div class="foot-band">
+    <div class="wrap">
+      <p>Property availability changes. Information on this website is general guidance, not legal, tax or financial advice. Buyers should independently verify approvals, title and transaction documents with qualified professionals before committing funds.</p>
+      <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false"><span class="mi" aria-hidden="true"></span><span class="ml">Pause motion</span></button>
+    </div>
   </div>
 </footer>
-<a class="fab" href="concierge.html"><span class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg></span>Plan with the Concierge</a>
+<a class="fab" href="concierge.html" aria-label="Plan with the Property Concierge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg><span class="tip" aria-hidden="true">Plan with the Concierge</span></a>
 <nav class="mbar" aria-label="Quick actions">
   <a href="tel:+918247665909"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Call</a>
   <a href="concierge.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg>Concierge</a>
   <a class="primary" href="contact.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Enquire</a>
 </nav>
 <script src="assets/app.js" defer></script>
+<script src="assets/brandmark.js" defer></script>
 </body>
 </html>

@@ -21,13 +21,11 @@
     var y = window.scrollY, max = doc.scrollHeight - window.innerHeight;
     if (bar) bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max) : 0) + ')';
     if (header) {
-      header.classList.toggle('scrolled', y > 40);
-      var open = document.body.classList.contains('nav-open');
-      header.classList.toggle('hidden', !open && y > 400 && y > lastY + 4);
-      if (y < lastY - 4) header.classList.remove('hidden');
+      var sc = y > 40;
+      if (sc !== header._sc) { header._sc = sc; header.classList.toggle('scrolled', sc); }
     }
     if (fab) fab.classList.toggle('show', y > 500);
-    parallax(); rails();
+    parallax(); rails(); steppers();
     lastY = y; ticking = false;
   }
   window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
@@ -40,7 +38,6 @@
     document.body.classList.toggle('locked', open);
     if (burger) { burger.setAttribute('aria-expanded', open); burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); }
     if (drawer) drawer.setAttribute('aria-hidden', !open);
-    if (open && header) header.classList.remove('hidden');
   }
   if (burger) burger.addEventListener('click', function () { setNav(!document.body.classList.contains('nav-open')); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setNav(false); });
@@ -86,11 +83,10 @@
   function parallax() {
     var vh = window.innerHeight;
     pEls.forEach(function (el) {
-      var r = el.getBoundingClientRect();
-      if (r.bottom < -100 || r.top > vh + 100) return;
+      var r = el.parentElement.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh) return;
       var speed = parseFloat(el.getAttribute('data-parallax')) || 0.1;
-      var off = (r.top + r.height / 2 - vh / 2) * -speed;
-      el.style.transform = 'translate3d(0,' + off.toFixed(1) + 'px,0)' + (el.tagName === 'IMG' ? ' scale(1.12)' : '');
+      el.style.transform = 'translate3d(0,' + Math.round(-r.top * speed) + 'px,0)';
     });
   }
 
@@ -181,18 +177,163 @@
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { window.SBEtoast('Copied: ' + t); }, function () { window.SBEtoast(t); });
   });
 
-  /* Home: animated agent-run preview ----------------------------------- */
-  var demo = $('#agent-demo');
-  if (demo) {
-    var items = $$('.agent-log li', demo), k = 0, started = false;
-    var tick = function () {
-      items.forEach(function (li, i) { li.classList.toggle('done', i < k); li.classList.toggle('run', i === k); });
-      k = (k + 1) % (items.length + 2);
-      setTimeout(tick, k === 0 ? 400 : 900);
-    };
-    if (reduce || !('IntersectionObserver' in window)) items.forEach(function (li) { li.classList.add('done'); });
-    else new IntersectionObserver(function (en, obs) { if (en[0].isIntersecting && !started) { started = true; obs.disconnect(); tick(); } }, { threshold: 0.3 }).observe(demo);
+  /* Scroll steppers ------------------------------------------------------
+     Large screens: the section pins and each wheel/trackpad gesture advances
+     exactly one step (scroll position stays in sync, so keyboard, scrollbar
+     and back-scrolling all work). Small screens and reduced motion: normal
+     scrolling, each item checks off as it reaches the middle of the screen. */
+  var stepperEls = $$('[data-stepper]');
+  var SM = [];
+  stepperEls.forEach(function (sec) {
+    var items = $$('.stepper-list > li', sec);
+    SM.push({ sec: sec, track: $('.pin-track', sec), items: items, states: items.length + 1, cur: -1,
+      num: $('[data-step-num]', sec), meter: $('.step-count .meter i', sec) });
+  });
+  var pinMode = false;
+  function canPin() {
+    return !reduce && window.innerWidth > 1024 && window.innerHeight >= 680 && window.matchMedia('(pointer: fine)').matches;
   }
+  function stepLen() { return Math.round(window.innerHeight * 0.55); }
+  function layoutSteppers() {
+    pinMode = canPin();
+    SM.forEach(function (m) {
+      m.sec.classList.toggle('pinned', pinMode);
+      m.track.style.height = pinMode ? (window.innerHeight + (m.states - 1) * stepLen()) + 'px' : '';
+    });
+  }
+  function secTop(m) { return m.track.getBoundingClientRect().top + window.scrollY; }
+  function setState(m, k) {
+    if (k === m.cur) return;
+    m.cur = k;
+    m.items.forEach(function (li, i) {
+      li.classList.toggle('done', i < k);
+      li.classList.toggle('active', i === k);
+      if (i === k) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    });
+    var shown = Math.min(k + 1, m.items.length);
+    if (m.num) m.num.textContent = (shown < 10 ? '0' : '') + shown;
+    if (m.meter) m.meter.style.width = (shown / m.items.length * 100) + '%';
+  }
+  var wheelLock = false, quietT, minUntil = 0, lastWheel = 0, lastInside = false;
+  function steppers() {
+    if (wheelLock) return;
+    var vh = window.innerHeight;
+    SM.forEach(function (m) {
+      if (pinMode) {
+        var k = Math.round((window.scrollY - secTop(m)) / stepLen());
+        setState(m, Math.max(0, Math.min(m.states - 1, k)));
+      } else {
+        // count items whose top has passed 62% of the viewport
+        var n = 0, last = m.items[m.items.length - 1];
+        m.items.forEach(function (li) { if (li.getBoundingClientRect().top < vh * 0.62) n++; });
+        var k = Math.max(0, n - 1);
+        if (last.getBoundingClientRect().bottom < vh * 0.45) k = m.states - 1; // all done once the list has passed
+        setState(m, k);
+      }
+    });
+  }
+  function release() {
+    clearTimeout(quietT);
+    quietT = setTimeout(function () {
+      var wait = minUntil - Date.now();
+      if (wait > 0) quietT = setTimeout(function () { wheelLock = false; }, wait); else wheelLock = false;
+    }, 180);
+  }
+  window.addEventListener('wheel', function (e) {
+    if (!pinMode || !SM.length || e.ctrlKey) return;
+    var y = window.scrollY, dir = e.deltaY > 0 ? 1 : e.deltaY < 0 ? -1 : 0;
+    if (!dir) return;
+    var now = Date.now(), sameGesture = now - lastWheel < 200;
+    lastWheel = now;
+    for (var i = 0; i < SM.length; i++) {
+      var m = SM[i], top = secTop(m), end = top + (m.states - 1) * stepLen();
+      if (y < top - 2 || y > end + 2) continue;
+      var entering = sameGesture && !lastInside;
+      lastInside = true;
+      if (wheelLock) { e.preventDefault(); release(); return; }
+      var pos = (y - top) / stepLen(), next;
+      if (entering) next = dir > 0 ? 0 : m.states - 1; // a gesture that carries you in lands on the first (or last) step
+      else next = Math.abs(pos - Math.round(pos)) < 0.02 ? Math.round(pos) + dir : (dir > 0 ? Math.ceil(pos) : Math.floor(pos));
+      if (next < 0 || next > m.states - 1) return; // leave the section naturally
+      e.preventDefault();
+      wheelLock = true; minUntil = Date.now() + 650;
+      setState(m, next);
+      window.scrollTo({ top: top + next * stepLen(), behavior: 'smooth' });
+      release();
+      return;
+    }
+    lastInside = false;
+  }, { passive: false });
+  layoutSteppers();
+  window.addEventListener('resize', function () { layoutSteppers(); steppers(); });
+  $$('.stepper-list > li', document).forEach(function (li) {
+    li.addEventListener('click', function () {
+      var m = SM.filter(function (x) { return x.items.indexOf(li) > -1; })[0];
+      if (!m) return;
+      var k = m.items.indexOf(li);
+      if (pinMode) window.scrollTo({ top: secTop(m) + k * stepLen(), behavior: 'smooth' }); else setState(m, k);
+    });
+  });
+
+  /* Villa walkthrough reel ----------------------------------------------- */
+  $$('[data-reel]').forEach(function (wrap) {
+    var v = $('video', wrap), playB = $('[data-play]', wrap), muteB = $('[data-mute]', wrap), track = $('.track', wrap), fill = $('.track i', wrap);
+    var chapters = $$('[data-seek]', wrap.closest('section') || document);
+    var ICON = { play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>',
+      off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4zM23 9l-6 6M17 9l6 6"/></svg>', on: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>' };
+    var loaded = false, userPaused = false;
+    function load() { if (loaded) return; loaded = true; v.src = v.getAttribute('data-src'); v.load(); }
+    function ui() {
+      playB.innerHTML = v.paused ? ICON.play : ICON.pause; playB.setAttribute('aria-label', v.paused ? 'Play video' : 'Pause video');
+      muteB.innerHTML = v.muted ? ICON.off : ICON.on; muteB.setAttribute('aria-label', v.muted ? 'Turn sound on' : 'Turn sound off');
+    }
+    playB.addEventListener('click', function () { load(); if (v.paused) { userPaused = false; v.play(); } else { userPaused = true; v.pause(); } });
+    muteB.addEventListener('click', function () { load(); v.muted = !v.muted; if (!v.muted && v.paused) v.play(); ui(); });
+    v.addEventListener('play', ui); v.addEventListener('pause', ui);
+    v.addEventListener('timeupdate', function () {
+      if (v.duration) fill.style.width = (v.currentTime / v.duration * 100) + '%';
+      var t = v.currentTime, on = null;
+      chapters.forEach(function (c) { if (t + 0.05 >= parseFloat(c.getAttribute('data-seek'))) on = c; });
+      chapters.forEach(function (c) { c.classList.toggle('on', c === on); });
+    });
+    track.addEventListener('click', function (e) { load(); var r = track.getBoundingClientRect(); var go = function () { v.currentTime = (e.clientX - r.left) / r.width * v.duration; }; if (v.duration) go(); else v.addEventListener('loadedmetadata', go, { once: true }); });
+    chapters.forEach(function (c) {
+      c.addEventListener('click', function () {
+        load(); var t = parseFloat(c.getAttribute('data-seek'));
+        var go = function () { v.currentTime = t; userPaused = false; v.play(); };
+        if (v.readyState >= 1) go(); else v.addEventListener('loadedmetadata', go, { once: true });
+      });
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) {
+        en.forEach(function (x) {
+          if (x.isIntersecting) { load(); if (!reduce && !userPaused && !doc.classList.contains('motion-off')) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } }
+          else if (!v.paused) v.pause();
+        });
+      }, { threshold: 0.35, rootMargin: '200px 0px 0px 0px' }).observe(wrap);
+    } else load();
+    ui();
+  });
+
+  /* Pause motion (WCAG 2.2.2) ------------------------------------------- */
+  function motionOff() { return doc.classList.contains('motion-off'); }
+  function syncMotion() {
+    $$('[data-motion-toggle]').forEach(function (b) {
+      b.setAttribute('aria-pressed', motionOff());
+      var l = $('.ml', b); if (l) l.textContent = motionOff() ? 'Play motion' : 'Pause motion';
+    });
+    if (motionOff()) $$('[data-reel] video').forEach(function (v) { if (!v.paused) v.pause(); });
+  }
+  $$('[data-motion-toggle]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      doc.classList.toggle('motion-off');
+      try { localStorage.setItem('sbe-motion', motionOff() ? 'off' : 'on'); } catch (e) { /* ignore */ }
+      syncMotion();
+      document.dispatchEvent(new CustomEvent('sbe:motion'));
+      window.SBEtoast(motionOff() ? 'Motion paused across the site' : 'Motion resumed');
+    });
+  });
+  syncMotion();
 
   $$('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
   onScroll();

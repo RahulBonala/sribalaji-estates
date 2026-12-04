@@ -75,6 +75,18 @@ def plot_art():
     return PLOT_ART.format(grid=grid, plots="".join(plots))
 
 
+def cover(kicker, num, title, tags):
+    t = "".join(f"<span>{x}</span>" for x in tags)
+    return (f'<div class="cover" aria-hidden="true"><div class="row"><span class="k">{kicker}</span><span class="n">{num}</span></div>'
+            f'<div><p class="t">{title}</p><div class="tags" style="margin-top:14px">{t}</div></div></div>')
+
+
+COVERS = {
+    "plots": cover("Core focus", "DTCP", "Approved plotted layouts in and around Khammam", ["Layout & plot details", "Road width", "Approvals"]),
+    "guide1": cover("Buyer guide", "01", "Evaluating DTCP-approved open plots", ["Approvals", "Access", "Total cost", "Site visit"]),
+    "guide2": cover("Property strategy", "02", "Choosing the right property for your goal", ["Purpose", "Budget", "Location", "Timeline"]),
+}
+
 HEAD = '''<!doctype html>
 <html lang="en-IN">
 <head>
@@ -96,7 +108,7 @@ HEAD = '''<!doctype html>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/styles.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');try{{if(localStorage.getItem('sbe-motion')==='off')document.documentElement.classList.add('motion-off')}}catch(e){{}}</script>
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
@@ -116,7 +128,7 @@ def header(active, solid):
     )
     return f'''<header class="site-header{' solid' if solid else ''}">
   <div class="wrap nav">
-    <a class="brand" href="index.html" aria-label="Sri Balaji Estates — home">{LOGO_MARK}<span><b>SRI BALAJI</b><small>ESTATES</small></span></a>
+    <a class="brand" href="index.html">{LOGO_MARK}<span><b>SRI BALAJI</b> <small>ESTATES</small><span class="sr-only"> — home</span></span></a>
     <nav aria-label="Main"><ul class="menu">{items}</ul></nav>
     <div class="nav-cta">
       <a class="tel" href="tel:+918247665909">{ICONS["phone"]}+91 82476 65909</a>
@@ -138,21 +150,39 @@ def header(active, solid):
 
 
 def footer(active):
-    fab = "" if active == "concierge" else f'''<a class="fab" href="concierge.html"><span class="orb">{ICONS["spark"]}</span>Plan with the Concierge</a>'''
+    fab = "" if active == "concierge" else f'''<a class="fab" href="concierge.html" aria-label="Plan with the Property Concierge">{ICONS["spark"]}<span class="tip" aria-hidden="true">Plan with the Concierge</span></a>'''
     return f'''<footer class="site-footer">
   <div class="wrap">
-    <p class="big" data-reveal>Let’s find the <a href="contact.html">right ground</a> for you.</p>
-    <div class="foot-grid">
-      <div>
-        <a class="brand" href="index.html" aria-label="Sri Balaji Estates — home">{LOGO_MARK}<span><b>SRI BALAJI</b><small>ESTATES</small></span></a>
-        <p>Professional real estate guidance for buyers, investors and families exploring property opportunities in Khammam, Telangana.</p>
+    <div class="foot-top">
+      <div class="foot-intro">
+        <p class="foot-lead">Plots, homes and commercial property in Khammam, with a local team beside you.</p>
+        <a class="btn dark" href="contact.html">Talk to our team <span class="arr">→</span></a>
       </div>
-      <div><h4>Explore</h4><ul><li><a href="properties.html">Properties</a></li><li><a href="services.html">Services</a></li><li><a href="explore.html">Explore menu</a></li><li><a href="concierge.html">Property Concierge</a></li></ul></div>
-      <div><h4>Company</h4><ul><li><a href="about.html">About</a></li><li><a href="insights.html">Insights</a></li><li><a href="contact.html">Contact</a></li></ul></div>
-      <div><h4>Contact</h4><ul><li><a href="tel:+918247665909">+91 82476 65909</a></li><li><a href="mailto:info@sribalajiestates.com">info@sribalajiestates.com</a></li><li>Khammam, Telangana, India</li></ul></div>
+      <nav class="foot-cols" aria-label="Footer">
+        <div><h2 class="foot-h">Explore</h2><ul><li><a href="properties.html">Properties</a></li><li><a href="properties.html#plots">Open plots</a></li><li><a href="services.html">Services</a></li><li><a href="explore.html">Explore menu</a></li></ul></div>
+        <div><h2 class="foot-h">Company</h2><ul><li><a href="about.html">About</a></li><li><a href="insights.html">Insights</a></li><li><a href="index.html#villa">Villa walkthrough</a></li><li><a href="concierge.html">Property Concierge</a></li></ul></div>
+        <div><h2 class="foot-h">Get in touch</h2><ul><li><a href="contact.html">Send an enquiry</a></li><li><a href="contact.html?interest=Site%20visit">Book a site visit</a></li><li><a href="tel:+918247665909">Call the team</a></li></ul></div>
+      </nav>
     </div>
-    <p class="disclaimer">Property availability changes. Information on this website is general guidance, not legal, tax or financial advice. Buyers should independently verify approvals, title and transaction documents with qualified professionals before committing funds.</p>
-    <div class="foot-base"><span>© <span data-year>2026</span> Sri Balaji Estates. All rights reserved.</span><span>Khammam · Telangana</span></div>
+    <div class="foot-mark" data-brandmark="loop" data-tone="light"></div>
+    <div class="foot-info">
+      <div>
+        <p class="foot-name">Sri Balaji Estates</p>
+        <p>Khammam, Telangana, India</p>
+        <p><span class="ci">Phone: <a class="u" href="tel:+918247665909">+91 82476 65909</a></span><span class="sep" aria-hidden="true">·</span><span class="ci">Email: <a class="u" href="mailto:info@sribalajiestates.com">info@sribalajiestates.com</a></span></p>
+      </div>
+      <ul class="foot-tags" aria-label="What we focus on"><li>DTCP-approved open plots</li><li>Residential property</li><li>Commercial property</li><li>Site-visit coordination</li></ul>
+    </div>
+    <div class="foot-legal">
+      <ul><li><a class="u" href="index.html">Home</a></li><li><a class="u" href="properties.html">Properties</a></li><li><a class="u" href="services.html">Services</a></li><li><a class="u" href="insights.html">Insights</a></li><li><a class="u" href="contact.html">Contact</a></li></ul>
+      <p>© <span data-year>2026</span> Sri Balaji Estates. All rights reserved.</p>
+    </div>
+  </div>
+  <div class="foot-band">
+    <div class="wrap">
+      <p>Property availability changes. Information on this website is general guidance, not legal, tax or financial advice. Buyers should independently verify approvals, title and transaction documents with qualified professionals before committing funds.</p>
+      <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false"><span class="mi" aria-hidden="true"></span><span class="ml">Pause motion</span></button>
+    </div>
   </div>
 </footer>
 {fab}
@@ -186,14 +216,16 @@ def build():
         body = re.sub(r"<!--\w+:.*?-->\n?", "", raw)
         for k, v in ICONS.items():
             body = body.replace("{{icon:%s}}" % k, v)
-        body = body.replace("{{plot_art}}", plot_art())
+        for k, v in COVERS.items():
+            body = body.replace("{{cover:%s}}" % k, v)
+        assert "{{" not in body, f"unreplaced placeholder in {src.name}"
         out = meta["out"]
         url = SITE + "/" + ("" if out == "index.html" else out)
-        scripts = '<script src="assets/app.js" defer></script>\n'
+        scripts = '<script src="assets/app.js" defer></script>\n<script src="assets/brandmark.js" defer></script>\n'
         for s in filter(None, meta.get("scripts", "").split()):
             scripts += f'<script src="assets/{s}" defer></script>\n'
         html = (HEAD.format(title=meta["title"], desc=meta["desc"], url=url, site=SITE, ld=ld_json(meta["title"], meta["desc"], url))
-                + header(meta.get("nav", ""), meta.get("solid") == "1")
+                + header(meta.get("nav", ""), meta.get("out") != "index.html")
                 + '<main id="main">\n' + body.strip() + "\n</main>\n"
                 + footer(meta.get("nav", "")) + scripts + "</body>\n</html>\n")
         (ROOT / out).write_text(html, encoding="utf-8")

@@ -3,7 +3,12 @@
 <!--nav: home-->
 <!--out: index.html-->
 <section class="hero">
-  <div class="hero-media" aria-hidden="true"><img src="assets/images/hero-property.jpg" alt="" width="1400" height="820" fetchpriority="high" data-parallax="0.12"></div>
+  <div class="hero-media" aria-hidden="true" data-parallax="0.18">
+    <picture>
+      <source type="image/webp" srcset="assets/images/hero-property@2x.webp">
+      <img src="assets/images/hero-property@2x.jpg" alt="" width="2400" height="1406" fetchpriority="high">
+    </picture>
+  </div>
   <div class="wrap">
     <div class="hero-grid">
       <div>
@@ -12,7 +17,7 @@
         <p class="lead" data-reveal style="--d:.5s">Explore property opportunities with Sri Balaji Estates — from DTCP-approved open plots to residential and commercial real estate guidance designed around clear decisions.</p>
         <div class="actions" data-reveal style="--d:.65s">
           <a class="btn" href="properties.html">Explore properties <span class="arr">→</span></a>
-          <a class="btn ghost" href="concierge.html">Plan with the Concierge</a>
+          <a class="btn ghost" href="#villa">Watch the villa walkthrough</a>
         </div>
       </div>
       <aside class="hero-card" data-reveal="right" style="--d:.9s">
@@ -32,18 +37,55 @@
 </div>
 
 <section class="sec">
-  <div class="wrap split">
-    <div class="img-stack" data-reveal="scale">
-      <figure class="a"><img src="assets/images/interior-property.jpg" alt="Premium interior of a residential property" width="900" height="469" loading="lazy" data-parallax="0.06"></figure>
-      <figure class="b"><img src="assets/images/villa-property.jpg" alt="Modern villa property" width="900" height="540" loading="lazy" data-parallax="-0.05"></figure>
-      <div class="tag"><b>Khammam</b>Local knowledge at the centre of every conversation.</div>
+  <div class="wrap">
+    <div class="intro-grid">
+      <div>
+        <span class="eyebrow" data-reveal>About Sri Balaji Estates</span>
+        <h2 class="h2 split-words" style="margin:0">Real estate decisions deserve <em class="accent">clarity.</em></h2>
+      </div>
+      <div>
+        <p class="lead" data-reveal>Sri Balaji Estates operates in Khammam, Telangana, with a focus on helping property seekers evaluate open plots and residential or commercial opportunities with greater confidence.</p>
+        <p class="muted" data-reveal>Our digital experience is designed to make exploration simple: understand the property category, review what matters, then connect directly with the team for current availability and project-specific details.</p>
+        <a class="link" href="about.html" data-reveal>About the company <span>→</span></a>
+      </div>
     </div>
+    <div class="intro-pillars" data-stagger>
+      <div class="pillar" data-reveal><div class="icon">{{icon:home}}</div><h3 class="h3">Local relevance</h3><p>Property exploration framed around Khammam and its surrounding areas.</p></div>
+      <div class="pillar" data-reveal><div class="icon">{{icon:check}}</div><h3 class="h3">Clear information</h3><p>Current approvals, layout information, access details and project documents — before you decide.</p></div>
+      <div class="pillar" data-reveal><div class="icon">{{icon:route}}</div><h3 class="h3">Practical next steps</h3><p>From enquiry to site visit, the next action is always visible and easy to understand.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec dark" id="villa">
+  <div class="wrap villa-grid">
     <div>
-      <span class="eyebrow" data-reveal>About Sri Balaji Estates</span>
-      <h2 class="h2 split-words">Real estate decisions deserve <em class="accent">clarity.</em></h2>
-      <p class="lead" data-reveal>Sri Balaji Estates operates in Khammam, Telangana, with a focus on helping property seekers evaluate open plots and residential or commercial opportunities with greater confidence.</p>
-      <p class="muted" data-reveal>Our digital experience is designed to make exploration simple: understand the property category, review what matters, then connect directly with the team for current availability and project-specific details.</p>
-      <a class="link" href="about.html" data-reveal>About the company <span>→</span></a>
+      <span class="eyebrow" data-reveal>Villa walkthrough</span>
+      <h2 class="h2 split-words">Step inside a <em class="accent">finished villa.</em></h2>
+      <p class="lead" data-reveal>A short walkthrough from the front elevation through the living spaces, bedrooms, wardrobes, balcony and bathrooms. Jump to any room below.</p>
+      <ol class="chapters" data-stagger>
+        <li data-reveal><button type="button" data-seek="0"><i></i>Front elevation<time>0:00</time></button></li>
+        <li data-reveal><button type="button" data-seek="4"><i></i>Living room<time>0:04</time></button></li>
+        <li data-reveal><button type="button" data-seek="9"><i></i>TV unit &amp; dining<time>0:09</time></button></li>
+        <li data-reveal><button type="button" data-seek="13"><i></i>Lounge<time>0:13</time></button></li>
+        <li data-reveal><button type="button" data-seek="16"><i></i>Bedrooms<time>0:16</time></button></li>
+        <li data-reveal><button type="button" data-seek="22"><i></i>Wardrobes &amp; dressing<time>0:22</time></button></li>
+        <li data-reveal><button type="button" data-seek="26"><i></i>Balcony<time>0:26</time></button></li>
+        <li data-reveal><button type="button" data-seek="31"><i></i>Bathrooms<time>0:31</time></button></li>
+      </ol>
+      <div class="actions" data-reveal>
+        <a class="btn" href="contact.html?interest=Residential%20property">Ask about this villa <span class="arr">→</span></a>
+        <a class="btn ghost" href="contact.html?interest=Site%20visit">Book a site visit</a>
+      </div>
+    </div>
+    <div class="reel" data-reel data-reveal="scale">
+      <video data-src="assets/video/villa-walkthrough.mp4" poster="assets/video/villa-poster.jpg" muted loop playsinline preload="none" aria-label="Villa walkthrough video"></video>
+      <span class="badge">{{icon:home}} Villa walkthrough</span>
+      <div class="ctrl">
+        <button type="button" data-play aria-label="Play video"></button>
+        <div class="track" role="presentation"><i></i></div>
+        <button type="button" data-mute aria-label="Turn sound on"></button>
+      </div>
     </div>
   </div>
 </section>
@@ -56,17 +98,17 @@
     </div>
     <div class="grid g3" data-stagger>
       <a class="path-card" href="properties.html#residential" data-reveal>
-        <div class="media"><span class="chip">Residential</span><img src="assets/images/villa-property.jpg" alt="Modern villa property" width="900" height="540" loading="lazy"></div>
+        <div class="media"><span class="chip">Residential</span><img src="assets/images/villa-property@2x.jpg" srcset="assets/images/villa-property@2x.webp" alt="Modern villa property" width="1800" height="1080" loading="lazy"></div>
         <div class="body"><h3 class="h3">Homes &amp; Villa Opportunities</h3><p>Explore residential options with location, access and long-term usability in focus.</p>
           <div class="meta"><span>Khammam · Buyer guidance</span><span class="go">{{icon:arrow}}</span></div></div>
       </a>
       <a class="path-card" href="properties.html#plots" data-reveal>
-        <div class="media"><span class="chip gold">Open plots</span>{{plot_art}}</div>
+        <div class="media">{{cover:plots}}</div>
         <div class="body"><h3 class="h3">DTCP-Approved Plot Search</h3><p>A focused path for buyers evaluating approved plotted development opportunities.</p>
           <div class="meta"><span>Due diligence · Site enquiry</span><span class="go">{{icon:arrow}}</span></div></div>
       </a>
       <a class="path-card" href="properties.html#commercial" data-reveal>
-        <div class="media"><span class="chip">Commercial</span><img src="assets/images/apartment-property.jpg" alt="Contemporary apartment property" width="900" height="534" loading="lazy"></div>
+        <div class="media"><span class="chip">Commercial</span><img src="assets/images/apartment-property@2x.jpg" srcset="assets/images/apartment-property@2x.webp" alt="Contemporary apartment property" width="1800" height="1068" loading="lazy"></div>
         <div class="body"><h3 class="h3">Investment-Led Property</h3><p>Discuss commercial and investment goals with a local property team.</p>
           <div class="meta"><span>Growth corridors · Consultation</span><span class="go">{{icon:arrow}}</span></div></div>
       </a>
@@ -74,46 +116,48 @@
   </div>
 </section>
 
-<section class="sec dark">
-  <div class="wrap agent-teaser">
-    <div>
-      <span class="eyebrow" data-reveal>New · Property Concierge</span>
-      <h2 class="h2 split-words">Your property plan, built in <em class="accent">two minutes.</em></h2>
-      <p class="lead" data-reveal>Answer a few questions about your goal, timeline and priorities. The Concierge works through each step for you — matching a property pathway, drafting a due-diligence checklist from our buyer guides, planning your site visit and preparing an enquiry you can send in one tap.</p>
-      <ul class="checks" data-reveal style="margin:0 0 32px;color:#d8dde6">
-        <li>Runs privately in your browser — nothing is sent until you choose</li>
-        <li>Grounded in Sri Balaji Estates’ own buyer guidance</li>
-        <li>Save your plan as a PDF or hand it straight to the team</li>
-      </ul>
-      <div class="actions" data-reveal><a class="btn" href="concierge.html">Start my plan <span class="arr">→</span></a></div>
-    </div>
-    <div class="agent-window" data-reveal="right" id="agent-demo">
-      <div class="bar"><i></i><i></i><i></i><span><b class="pulse"></b>Concierge working</span></div>
-      <ol class="agent-log">
-        <li><span class="st">✓</span><div>Understand your goal<br><small>Purpose · timeline</small></div><small>01</small></li>
-        <li><span class="st">✓</span><div>Shape your brief<br><small>Category · budget · priorities</small></div><small>02</small></li>
-        <li><span class="st">✓</span><div>Match a property pathway<br><small>Open plots · residential · commercial</small></div><small>03</small></li>
-        <li><span class="st">✓</span><div>Draft your due-diligence checklist<br><small>Approvals · documents · full cost</small></div><small>04</small></li>
-        <li><span class="st">✓</span><div>Plan your site visit<br><small>What to inspect on the ground</small></div><small>05</small></li>
-        <li><span class="st">✓</span><div>Hand off to the team<br><small>Email · form · call</small></div><small>06</small></li>
-      </ol>
+<section class="stepper dark" data-stepper aria-labelledby="cg-title">
+  <div class="pin-track">
+    <div class="pin">
+      <div class="stepper-grid">
+        <div>
+          <span class="eyebrow">New · Property Concierge</span>
+          <h2 class="h2" id="cg-title">Your property plan, built in <em class="accent">two minutes.</em></h2>
+          <p class="lead">Answer a few questions. The Concierge works through six steps for you and hands you a plan you can act on.</p>
+          <div class="step-count"><b data-step-num>01</b><small>of 06</small><span class="meter"><i></i></span></div>
+          <div class="actions"><a class="btn" href="concierge.html">Start my plan <span class="arr">→</span></a></div>
+          <p class="scroll-hint">Scroll to move through each step</p>
+        </div>
+        <ol class="stepper-list">
+          <li><span class="st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span><div><b>Understand your goal</b><small>Purpose · timeline</small><div class="more"><div><p>Home, long-term investment or commercial use — and when you plan to act.</p></div></div></div><span class="idx">01</span></li>
+          <li><span class="st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span><div><b>Shape your brief</b><small>Category · budget · priorities</small><div class="more"><div><p>Your category, budget range, location priorities and preferred area become a clear brief.</p></div></div></div><span class="idx">02</span></li>
+          <li><span class="st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span><div><b>Match a property pathway</b><small>Open plots · residential · commercial</small><div class="more"><div><p>The best-fit category for your goal, with the reasons why.</p></div></div></div><span class="idx">03</span></li>
+          <li><span class="st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span><div><b>Draft your due-diligence checklist</b><small>Approvals · documents · full cost</small><div class="more"><div><p>Layout and plot details, approval information, a written price breakdown and independent verification.</p></div></div></div><span class="idx">04</span></li>
+          <li><span class="st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span><div><b>Plan your site visit</b><small>What to inspect on the ground</small><div class="more"><div><p>Approach roads, road width, drainage, surroundings — tuned to the priorities you chose.</p></div></div></div><span class="idx">05</span></li>
+          <li><span class="st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span><div><b>Hand off to the team</b><small>Email · form · call</small><div class="more"><div><p>A ready-to-send enquiry, or save your whole plan as a PDF.</p></div></div></div><span class="idx">06</span></li>
+        </ol>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="sec">
-  <div class="wrap process">
-    <div class="sticky">
-      <span class="eyebrow" data-reveal>How we help</span>
-      <h2 class="h2 split-words">A cleaner path from enquiry to site visit.</h2>
-      <p class="lead" data-reveal>Three practical steps that keep your next action visible and easy to understand.</p>
-      <a class="btn dark" href="services.html" data-reveal>Our services <span class="arr">→</span></a>
-    </div>
-    <div class="cream" style="background:none">
-      <div class="steps"><span class="rail" aria-hidden="true"></span>
-        <div class="step" data-reveal><span class="num">01</span><h3 class="h3">Define</h3><p>Tell us your preferred property type, location priorities and budget direction.</p></div>
-        <div class="step" data-reveal><span class="num">02</span><h3 class="h3">Explore</h3><p>Review suitable opportunities and request current project or plot information.</p></div>
-        <div class="step" data-reveal><span class="num">03</span><h3 class="h3">Visit</h3><p>Connect with the team to coordinate a site visit and discuss the next practical steps.</p></div>
+<section class="stepper" data-stepper aria-labelledby="hw-title">
+  <div class="pin-track">
+    <div class="pin">
+      <div class="stepper-grid">
+        <div>
+          <span class="eyebrow">How we help</span>
+          <h2 class="h2" id="hw-title">A cleaner path from enquiry to site visit.</h2>
+          <p class="lead">Three practical steps that keep your next action visible and easy to understand.</p>
+          <div class="step-count"><b data-step-num>01</b><small>of 03</small><span class="meter"><i></i></span></div>
+          <div class="actions"><a class="btn dark" href="services.html">Our services <span class="arr">→</span></a></div>
+          <p class="scroll-hint">Scroll to move through each step</p>
+        </div>
+        <ol class="stepper-list">
+          <li><span class="st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span><div><h3 class="h3">Define</h3><small>Tell us your preferred property type, location priorities and budget direction.</small><div class="more"><div><ul><li>Open plot, residential or commercial</li><li>Location priorities</li><li>Budget range &amp; timeline</li></ul></div></div></div><span class="idx">01</span></li>
+          <li><span class="st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span><div><h3 class="h3">Explore</h3><small>Review suitable opportunities and request current project or plot information.</small><div class="more"><div><ul><li>Current availability</li><li>Layout &amp; approval details</li><li>Written price breakdown</li></ul></div></div></div><span class="idx">02</span></li>
+          <li><span class="st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span><div><h3 class="h3">Visit</h3><small>Connect with the team to coordinate a site visit and discuss the next practical steps.</small><div class="more"><div><ul><li>A convenient date</li><li>Access, roads &amp; surroundings</li><li>Next practical steps</li></ul></div></div></div><span class="idx">03</span></li>
+        </ol>
       </div>
     </div>
   </div>
@@ -127,13 +171,13 @@
     </div>
     <div class="grid g2" data-stagger>
       <a class="post-card" href="guide-dtcp-open-plots.html" data-reveal>
-        <div class="media">{{plot_art}}</div>
+        <div class="media">{{cover:guide1}}</div>
         <div class="body"><div class="meta"><span class="chip outline">Buyer guide</span><span>4 min read</span></div>
           <h3 class="h3">A Practical Guide to Evaluating DTCP-Approved Open Plots in Khammam</h3>
           <p>What to review before shortlisting land, from approvals and access to site visits and total acquisition cost.</p><span class="link">Read article →</span></div>
       </a>
       <a class="post-card" href="guide-choosing-property-khammam.html" data-reveal>
-        <div class="media"><img src="assets/images/apartment-property.jpg" alt="Contemporary apartment property" width="900" height="534" loading="lazy"></div>
+        <div class="media">{{cover:guide2}}</div>
         <div class="body"><div class="meta"><span class="chip outline">Property strategy</span><span>4 min read</span></div>
           <h3 class="h3">How to Choose the Right Property in Khammam for Your Goal</h3>
           <p>A framework for matching location, budget, intended use and timeline to a more focused property search.</p><span class="link">Read article →</span></div>
@@ -145,10 +189,11 @@
 <section class="sec tight">
   <div class="wrap">
     <div class="cta" data-reveal="scale">
-      <div class="bg" aria-hidden="true"><img src="assets/images/interior-property.jpg" alt="" width="900" height="469" loading="lazy"></div>
+      <div class="bg" aria-hidden="true"><img src="assets/images/interior-property@2x.jpg" alt="" width="1800" height="938" loading="lazy"></div>
       <div class="cta-inner">
-        <div><span class="eyebrow">Start your property journey</span><h2 class="h2">Looking for the right property in and around Khammam?</h2></div>
-        <div class="actions"><a class="btn" href="contact.html">Talk to our team <span class="arr">→</span></a><a class="btn ghost" href="tel:+918247665909">Call +91 82476 65909</a></div>
+        <div><span class="eyebrow">Start your property journey</span><h2 class="h2">Looking for the right property in and around Khammam?</h2>
+          <div class="actions" style="margin-top:28px"><a class="btn" href="contact.html">Talk to our team <span class="arr">→</span></a><a class="btn ghost" href="tel:+918247665909">Call +91 82476 65909</a></div></div>
+        <div class="cta-mark" data-brandmark="intro" data-tone="dark"></div>
       </div>
     </div>
   </div>

@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/styles.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('sbe-motion')==='off')document.documentElement.classList.add('motion-off')}catch(e){}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "RealEstateAgent", "@id": "https://sribalajiestates.com/#org", "name": "Sri Balaji Estates", "url": "https://sribalajiestates.com/", "telephone": "+91 82476 65909", "email": "info@sribalajiestates.com", "logo": "https://sribalajiestates.com/assets/logo.svg", "image": "https://sribalajiestates.com/assets/images/hero-property.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Khammam", "addressRegion": "Telangana", "addressCountry": "IN"}, "areaServed": "Khammam, Telangana"}, {"@type": "WebPage", "name": "Sri Balaji Estates | DTCP Approved Open Plots & Real Estate in Khammam", "description": "Explore Sri Balaji Estates in Khammam, Telangana for DTCP-approved open plots and residential or commercial real estate guidance.", "url": "https://sribalajiestates.com/", "publisher": {"@id": "https://sribalajiestates.com/#org"}}]}</script>
 </head>
 <body>
@@ -27,7 +27,7 @@
 <div class="progress" aria-hidden="true"></div>
 <header class="site-header">
   <div class="wrap nav">
-    <a class="brand" href="index.html" aria-label="Sri Balaji Estates — home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 31 32 12l22 19M17 28v25h30V28M25 53V37h14v16" fill="none" stroke="#cfa862" stroke-width="3.5"/><circle cx="32" cy="30" r="3" fill="#cfa862"/></svg><span><b>SRI BALAJI</b><small>ESTATES</small></span></a>
+    <a class="brand" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 31 32 12l22 19M17 28v25h30V28M25 53V37h14v16" fill="none" stroke="#cfa862" stroke-width="3.5"/><circle cx="32" cy="30" r="3" fill="#cfa862"/></svg><span><b>SRI BALAJI</b> <small>ESTATES</small><span class="sr-only"> — home</span></span></a>
     <nav aria-label="Main"><ul class="menu"><li><a href="about.html">About</a></li><li><a href="properties.html">Properties</a></li><li><a href="services.html">Services</a></li><li><a href="explore.html">Explore</a></li><li><a href="insights.html">Insights</a></li><li><a href="concierge.html">Concierge</a></li><li><a href="contact.html">Contact</a></li></ul></nav>
     <div class="nav-cta">
       <a class="tel" href="tel:+918247665909"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>+91 82476 65909</a>
@@ -47,7 +47,12 @@
 </div>
 <main id="main">
 <section class="hero">
-  <div class="hero-media" aria-hidden="true"><img src="assets/images/hero-property.jpg" alt="" width="1400" height="820" fetchpriority="high" data-parallax="0.12"></div>
+  <div class="hero-media" aria-hidden="true" data-parallax="0.18">
+    <picture>
+      <source type="image/webp" srcset="assets/images/hero-property@2x.webp">
+      <img src="assets/images/hero-property@2x.jpg" alt="" width="2400" height="1406" fetchpriority="high">
+    </picture>
+  </div>
   <div class="wrap">
     <div class="hero-grid">
       <div>
@@ -56,7 +61,7 @@
         <p class="lead" data-reveal style="--d:.5s">Explore property opportunities with Sri Balaji Estates — from DTCP-approved open plots to residential and commercial real estate guidance designed around clear decisions.</p>
         <div class="actions" data-reveal style="--d:.65s">
           <a class="btn" href="properties.html">Explore properties <span class="arr">→</span></a>
-          <a class="btn ghost" href="concierge.html">Plan with the Concierge</a>
+          <a class="btn ghost" href="#villa">Watch the villa walkthrough</a>
         </div>
       </div>
       <aside class="hero-card" data-reveal="right" style="--d:.9s">
@@ -76,18 +81,55 @@
 </div>
 
 <section class="sec">
-  <div class="wrap split">
-    <div class="img-stack" data-reveal="scale">
-      <figure class="a"><img src="assets/images/interior-property.jpg" alt="Premium interior of a residential property" width="900" height="469" loading="lazy" data-parallax="0.06"></figure>
-      <figure class="b"><img src="assets/images/villa-property.jpg" alt="Modern villa property" width="900" height="540" loading="lazy" data-parallax="-0.05"></figure>
-      <div class="tag"><b>Khammam</b>Local knowledge at the centre of every conversation.</div>
+  <div class="wrap">
+    <div class="intro-grid">
+      <div>
+        <span class="eyebrow" data-reveal>About Sri Balaji Estates</span>
+        <h2 class="h2 split-words" style="margin:0">Real estate decisions deserve <em class="accent">clarity.</em></h2>
+      </div>
+      <div>
+        <p class="lead" data-reveal>Sri Balaji Estates operates in Khammam, Telangana, with a focus on helping property seekers evaluate open plots and residential or commercial opportunities with greater confidence.</p>
+        <p class="muted" data-reveal>Our digital experience is designed to make exploration simple: understand the property category, review what matters, then connect directly with the team for current availability and project-specific details.</p>
+        <a class="link" href="about.html" data-reveal>About the company <span>→</span></a>
+      </div>
     </div>
+    <div class="intro-pillars" data-stagger>
+      <div class="pillar" data-reveal><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></div><h3 class="h3">Local relevance</h3><p>Property exploration framed around Khammam and its surrounding areas.</p></div>
+      <div class="pillar" data-reveal><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><h3 class="h3">Clear information</h3><p>Current approvals, layout information, access details and project documents — before you decide.</p></div>
+      <div class="pillar" data-reveal><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg></div><h3 class="h3">Practical next steps</h3><p>From enquiry to site visit, the next action is always visible and easy to understand.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec dark" id="villa">
+  <div class="wrap villa-grid">
     <div>
-      <span class="eyebrow" data-reveal>About Sri Balaji Estates</span>
-      <h2 class="h2 split-words">Real estate decisions deserve <em class="accent">clarity.</em></h2>
-      <p class="lead" data-reveal>Sri Balaji Estates operates in Khammam, Telangana, with a focus on helping property seekers evaluate open plots and residential or commercial opportunities with greater confidence.</p>
-      <p class="muted" data-reveal>Our digital experience is designed to make exploration simple: understand the property category, review what matters, then connect directly with the team for current availability and project-specific details.</p>
-      <a class="link" href="about.html" data-reveal>About the company <span>→</span></a>
+      <span class="eyebrow" data-reveal>Villa walkthrough</span>
+      <h2 class="h2 split-words">Step inside a <em class="accent">finished villa.</em></h2>
+      <p class="lead" data-reveal>A short walkthrough from the front elevation through the living spaces, bedrooms, wardrobes, balcony and bathrooms. Jump to any room below.</p>
+      <ol class="chapters" data-stagger>
+        <li data-reveal><button type="button" data-seek="0"><i></i>Front elevation<time>0:00</time></button></li>
+        <li data-reveal><button type="button" data-seek="4"><i></i>Living room<time>0:04</time></button></li>
+        <li data-reveal><button type="button" data-seek="9"><i></i>TV unit &amp; dining<time>0:09</time></button></li>
+        <li data-reveal><button type="button" data-seek="13"><i></i>Lounge<time>0:13</time></button></li>
+        <li data-reveal><button type="button" data-seek="16"><i></i>Bedrooms<time>0:16</time></button></li>
+        <li data-reveal><button type="button" data-seek="22"><i></i>Wardrobes &amp; dressing<time>0:22</time></button></li>
+        <li data-reveal><button type="button" data-seek="26"><i></i>Balcony<time>0:26</time></button></li>
+        <li data-reveal><button type="button" data-seek="31"><i></i>Bathrooms<time>0:31</time></button></li>
+      </ol>
+      <div class="actions" data-reveal>
+        <a class="btn" href="contact.html?interest=Residential%20property">Ask about this villa <span class="arr">→</span></a>
+        <a class="btn ghost" href="contact.html?interest=Site%20visit">Book a site visit</a>
+      </div>
+    </div>
+    <div class="reel" data-reel data-reveal="scale">
+      <video data-src="assets/video/villa-walkthrough.mp4" poster="assets/video/villa-poster.jpg" muted loop playsinline preload="none" aria-label="Villa walkthrough video"></video>
+      <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg> Villa walkthrough</span>
+      <div class="ctrl">
+        <button type="button" data-play aria-label="Play video"></button>
+        <div class="track" role="presentation"><i></i></div>
+        <button type="button" data-mute aria-label="Turn sound on"></button>
+      </div>
     </div>
   </div>
 </section>
@@ -100,26 +142,17 @@
     </div>
     <div class="grid g3" data-stagger>
       <a class="path-card" href="properties.html#residential" data-reveal>
-        <div class="media"><span class="chip">Residential</span><img src="assets/images/villa-property.jpg" alt="Modern villa property" width="900" height="540" loading="lazy"></div>
+        <div class="media"><span class="chip">Residential</span><img src="assets/images/villa-property@2x.jpg" srcset="assets/images/villa-property@2x.webp" alt="Modern villa property" width="1800" height="1080" loading="lazy"></div>
         <div class="body"><h3 class="h3">Homes &amp; Villa Opportunities</h3><p>Explore residential options with location, access and long-term usability in focus.</p>
           <div class="meta"><span>Khammam · Buyer guidance</span><span class="go"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span></div></div>
       </a>
       <a class="path-card" href="properties.html#plots" data-reveal>
-        <div class="media"><span class="chip gold">Open plots</span><svg viewBox="0 0 400 300" role="img" aria-label="Illustration of a plotted layout with roads and plots" preserveAspectRatio="xMidYMid slice">
-<rect width="400" height="300" fill="#151c2b"/>
-<g stroke="#cfa862" stroke-opacity=".18" stroke-width="1"><line x1="0" y1="0" x2="0" y2="300"/><line x1="20" y1="0" x2="20" y2="300"/><line x1="40" y1="0" x2="40" y2="300"/><line x1="60" y1="0" x2="60" y2="300"/><line x1="80" y1="0" x2="80" y2="300"/><line x1="100" y1="0" x2="100" y2="300"/><line x1="120" y1="0" x2="120" y2="300"/><line x1="140" y1="0" x2="140" y2="300"/><line x1="160" y1="0" x2="160" y2="300"/><line x1="180" y1="0" x2="180" y2="300"/><line x1="200" y1="0" x2="200" y2="300"/><line x1="220" y1="0" x2="220" y2="300"/><line x1="240" y1="0" x2="240" y2="300"/><line x1="260" y1="0" x2="260" y2="300"/><line x1="280" y1="0" x2="280" y2="300"/><line x1="300" y1="0" x2="300" y2="300"/><line x1="320" y1="0" x2="320" y2="300"/><line x1="340" y1="0" x2="340" y2="300"/><line x1="360" y1="0" x2="360" y2="300"/><line x1="380" y1="0" x2="380" y2="300"/><line x1="400" y1="0" x2="400" y2="300"/><line x1="0" y1="0" x2="400" y2="0"/><line x1="0" y1="20" x2="400" y2="20"/><line x1="0" y1="40" x2="400" y2="40"/><line x1="0" y1="60" x2="400" y2="60"/><line x1="0" y1="80" x2="400" y2="80"/><line x1="0" y1="100" x2="400" y2="100"/><line x1="0" y1="120" x2="400" y2="120"/><line x1="0" y1="140" x2="400" y2="140"/><line x1="0" y1="160" x2="400" y2="160"/><line x1="0" y1="180" x2="400" y2="180"/><line x1="0" y1="200" x2="400" y2="200"/><line x1="0" y1="220" x2="400" y2="220"/><line x1="0" y1="240" x2="400" y2="240"/><line x1="0" y1="260" x2="400" y2="260"/><line x1="0" y1="280" x2="400" y2="280"/><line x1="0" y1="300" x2="400" y2="300"/></g>
-<rect x="0" y="132" width="400" height="36" fill="#1f2839"/><rect x="186" y="0" width="28" height="300" fill="#1f2839"/>
-<line x1="0" y1="150" x2="400" y2="150" stroke="#cfa862" stroke-opacity=".5" stroke-dasharray="8 8"/>
-<line x1="200" y1="0" x2="200" y2="300" stroke="#cfa862" stroke-opacity=".5" stroke-dasharray="8 8"/>
-<g fill="none" stroke="#cfa862" stroke-opacity=".7" stroke-width="1.5"><rect x="18" y="26" width="48" height="40"/><rect x="18" y="76" width="48" height="40"/><rect x="18" y="186" width="48" height="40"/><rect x="18" y="236" width="48" height="40"/><rect x="76" y="26" width="48" height="40"/><rect x="76" y="76" width="48" height="40"/><rect x="76" y="186" width="48" height="40"/><rect x="76" y="236" width="48" height="40"/><rect x="128" y="26" width="48" height="40"/><rect x="128" y="76" width="48" height="40"/><rect x="128" y="186" width="48" height="40"/><rect x="128" y="236" width="48" height="40"/><rect x="232" y="26" width="48" height="40"/><rect x="232" y="76" width="48" height="40"/><rect x="232" y="186" width="48" height="40"/><rect x="232" y="236" width="48" height="40"/><rect x="290" y="26" width="48" height="40"/><rect x="290" y="76" width="48" height="40"/><rect x="290" y="186" width="48" height="40"/><rect x="290" y="236" width="48" height="40"/><rect x="342" y="26" width="48" height="40"/><rect x="342" y="76" width="48" height="40"/><rect x="342" y="186" width="48" height="40"/><rect x="342" y="236" width="48" height="40"/></g>
-<rect x="232" y="186" width="56" height="44" fill="#cfa862" fill-opacity=".9"/>
-<circle cx="260" cy="208" r="5" fill="#151c2b"/>
-</svg></div>
+        <div class="media"><div class="cover" aria-hidden="true"><div class="row"><span class="k">Core focus</span><span class="n">DTCP</span></div><div><p class="t">Approved plotted layouts in and around Khammam</p><div class="tags" style="margin-top:14px"><span>Layout & plot details</span><span>Road width</span><span>Approvals</span></div></div></div></div>
         <div class="body"><h3 class="h3">DTCP-Approved Plot Search</h3><p>A focused path for buyers evaluating approved plotted development opportunities.</p>
           <div class="meta"><span>Due diligence · Site enquiry</span><span class="go"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span></div></div>
       </a>
       <a class="path-card" href="properties.html#commercial" data-reveal>
-        <div class="media"><span class="chip">Commercial</span><img src="assets/images/apartment-property.jpg" alt="Contemporary apartment property" width="900" height="534" loading="lazy"></div>
+        <div class="media"><span class="chip">Commercial</span><img src="assets/images/apartment-property@2x.jpg" srcset="assets/images/apartment-property@2x.webp" alt="Contemporary apartment property" width="1800" height="1068" loading="lazy"></div>
         <div class="body"><h3 class="h3">Investment-Led Property</h3><p>Discuss commercial and investment goals with a local property team.</p>
           <div class="meta"><span>Growth corridors · Consultation</span><span class="go"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span></div></div>
       </a>
@@ -127,46 +160,48 @@
   </div>
 </section>
 
-<section class="sec dark">
-  <div class="wrap agent-teaser">
-    <div>
-      <span class="eyebrow" data-reveal>New · Property Concierge</span>
-      <h2 class="h2 split-words">Your property plan, built in <em class="accent">two minutes.</em></h2>
-      <p class="lead" data-reveal>Answer a few questions about your goal, timeline and priorities. The Concierge works through each step for you — matching a property pathway, drafting a due-diligence checklist from our buyer guides, planning your site visit and preparing an enquiry you can send in one tap.</p>
-      <ul class="checks" data-reveal style="margin:0 0 32px;color:#d8dde6">
-        <li>Runs privately in your browser — nothing is sent until you choose</li>
-        <li>Grounded in Sri Balaji Estates’ own buyer guidance</li>
-        <li>Save your plan as a PDF or hand it straight to the team</li>
-      </ul>
-      <div class="actions" data-reveal><a class="btn" href="concierge.html">Start my plan <span class="arr">→</span></a></div>
-    </div>
-    <div class="agent-window" data-reveal="right" id="agent-demo">
-      <div class="bar"><i></i><i></i><i></i><span><b class="pulse"></b>Concierge working</span></div>
-      <ol class="agent-log">
-        <li><span class="st">✓</span><div>Understand your goal<br><small>Purpose · timeline</small></div><small>01</small></li>
-        <li><span class="st">✓</span><div>Shape your brief<br><small>Category · budget · priorities</small></div><small>02</small></li>
-        <li><span class="st">✓</span><div>Match a property pathway<br><small>Open plots · residential · commercial</small></div><small>03</small></li>
-        <li><span class="st">✓</span><div>Draft your due-diligence checklist<br><small>Approvals · documents · full cost</small></div><small>04</small></li>
-        <li><span class="st">✓</span><div>Plan your site visit<br><small>What to inspect on the ground</small></div><small>05</small></li>
-        <li><span class="st">✓</span><div>Hand off to the team<br><small>Email · form · call</small></div><small>06</small></li>
-      </ol>
+<section class="stepper dark" data-stepper aria-labelledby="cg-title">
+  <div class="pin-track">
+    <div class="pin">
+      <div class="stepper-grid">
+        <div>
+          <span class="eyebrow">New · Property Concierge</span>
+          <h2 class="h2" id="cg-title">Your property plan, built in <em class="accent">two minutes.</em></h2>
+          <p class="lead">Answer a few questions. The Concierge works through six steps for you and hands you a plan you can act on.</p>
+          <div class="step-count"><b data-step-num>01</b><small>of 06</small><span class="meter"><i></i></span></div>
+          <div class="actions"><a class="btn" href="concierge.html">Start my plan <span class="arr">→</span></a></div>
+          <p class="scroll-hint">Scroll to move through each step</p>
+        </div>
+        <ol class="stepper-list">
+          <li><span class="st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span><div><b>Understand your goal</b><small>Purpose · timeline</small><div class="more"><div><p>Home, long-term investment or commercial use — and when you plan to act.</p></div></div></div><span class="idx">01</span></li>
+          <li><span class="st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span><div><b>Shape your brief</b><small>Category · budget · priorities</small><div class="more"><div><p>Your category, budget range, location priorities and preferred area become a clear brief.</p></div></div></div><span class="idx">02</span></li>
+          <li><span class="st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span><div><b>Match a property pathway</b><small>Open plots · residential · commercial</small><div class="more"><div><p>The best-fit category for your goal, with the reasons why.</p></div></div></div><span class="idx">03</span></li>
+          <li><span class="st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span><div><b>Draft your due-diligence checklist</b><small>Approvals · documents · full cost</small><div class="more"><div><p>Layout and plot details, approval information, a written price breakdown and independent verification.</p></div></div></div><span class="idx">04</span></li>
+          <li><span class="st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span><div><b>Plan your site visit</b><small>What to inspect on the ground</small><div class="more"><div><p>Approach roads, road width, drainage, surroundings — tuned to the priorities you chose.</p></div></div></div><span class="idx">05</span></li>
+          <li><span class="st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span><div><b>Hand off to the team</b><small>Email · form · call</small><div class="more"><div><p>A ready-to-send enquiry, or save your whole plan as a PDF.</p></div></div></div><span class="idx">06</span></li>
+        </ol>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="sec">
-  <div class="wrap process">
-    <div class="sticky">
-      <span class="eyebrow" data-reveal>How we help</span>
-      <h2 class="h2 split-words">A cleaner path from enquiry to site visit.</h2>
-      <p class="lead" data-reveal>Three practical steps that keep your next action visible and easy to understand.</p>
-      <a class="btn dark" href="services.html" data-reveal>Our services <span class="arr">→</span></a>
-    </div>
-    <div class="cream" style="background:none">
-      <div class="steps"><span class="rail" aria-hidden="true"></span>
-        <div class="step" data-reveal><span class="num">01</span><h3 class="h3">Define</h3><p>Tell us your preferred property type, location priorities and budget direction.</p></div>
-        <div class="step" data-reveal><span class="num">02</span><h3 class="h3">Explore</h3><p>Review suitable opportunities and request current project or plot information.</p></div>
-        <div class="step" data-reveal><span class="num">03</span><h3 class="h3">Visit</h3><p>Connect with the team to coordinate a site visit and discuss the next practical steps.</p></div>
+<section class="stepper" data-stepper aria-labelledby="hw-title">
+  <div class="pin-track">
+    <div class="pin">
+      <div class="stepper-grid">
+        <div>
+          <span class="eyebrow">How we help</span>
+          <h2 class="h2" id="hw-title">A cleaner path from enquiry to site visit.</h2>
+          <p class="lead">Three practical steps that keep your next action visible and easy to understand.</p>
+          <div class="step-count"><b data-step-num>01</b><small>of 03</small><span class="meter"><i></i></span></div>
+          <div class="actions"><a class="btn dark" href="services.html">Our services <span class="arr">→</span></a></div>
+          <p class="scroll-hint">Scroll to move through each step</p>
+        </div>
+        <ol class="stepper-list">
+          <li><span class="st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span><div><h3 class="h3">Define</h3><small>Tell us your preferred property type, location priorities and budget direction.</small><div class="more"><div><ul><li>Open plot, residential or commercial</li><li>Location priorities</li><li>Budget range &amp; timeline</li></ul></div></div></div><span class="idx">01</span></li>
+          <li><span class="st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span><div><h3 class="h3">Explore</h3><small>Review suitable opportunities and request current project or plot information.</small><div class="more"><div><ul><li>Current availability</li><li>Layout &amp; approval details</li><li>Written price breakdown</li></ul></div></div></div><span class="idx">02</span></li>
+          <li><span class="st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span><div><h3 class="h3">Visit</h3><small>Connect with the team to coordinate a site visit and discuss the next practical steps.</small><div class="more"><div><ul><li>A convenient date</li><li>Access, roads &amp; surroundings</li><li>Next practical steps</li></ul></div></div></div><span class="idx">03</span></li>
+        </ol>
       </div>
     </div>
   </div>
@@ -180,22 +215,13 @@
     </div>
     <div class="grid g2" data-stagger>
       <a class="post-card" href="guide-dtcp-open-plots.html" data-reveal>
-        <div class="media"><svg viewBox="0 0 400 300" role="img" aria-label="Illustration of a plotted layout with roads and plots" preserveAspectRatio="xMidYMid slice">
-<rect width="400" height="300" fill="#151c2b"/>
-<g stroke="#cfa862" stroke-opacity=".18" stroke-width="1"><line x1="0" y1="0" x2="0" y2="300"/><line x1="20" y1="0" x2="20" y2="300"/><line x1="40" y1="0" x2="40" y2="300"/><line x1="60" y1="0" x2="60" y2="300"/><line x1="80" y1="0" x2="80" y2="300"/><line x1="100" y1="0" x2="100" y2="300"/><line x1="120" y1="0" x2="120" y2="300"/><line x1="140" y1="0" x2="140" y2="300"/><line x1="160" y1="0" x2="160" y2="300"/><line x1="180" y1="0" x2="180" y2="300"/><line x1="200" y1="0" x2="200" y2="300"/><line x1="220" y1="0" x2="220" y2="300"/><line x1="240" y1="0" x2="240" y2="300"/><line x1="260" y1="0" x2="260" y2="300"/><line x1="280" y1="0" x2="280" y2="300"/><line x1="300" y1="0" x2="300" y2="300"/><line x1="320" y1="0" x2="320" y2="300"/><line x1="340" y1="0" x2="340" y2="300"/><line x1="360" y1="0" x2="360" y2="300"/><line x1="380" y1="0" x2="380" y2="300"/><line x1="400" y1="0" x2="400" y2="300"/><line x1="0" y1="0" x2="400" y2="0"/><line x1="0" y1="20" x2="400" y2="20"/><line x1="0" y1="40" x2="400" y2="40"/><line x1="0" y1="60" x2="400" y2="60"/><line x1="0" y1="80" x2="400" y2="80"/><line x1="0" y1="100" x2="400" y2="100"/><line x1="0" y1="120" x2="400" y2="120"/><line x1="0" y1="140" x2="400" y2="140"/><line x1="0" y1="160" x2="400" y2="160"/><line x1="0" y1="180" x2="400" y2="180"/><line x1="0" y1="200" x2="400" y2="200"/><line x1="0" y1="220" x2="400" y2="220"/><line x1="0" y1="240" x2="400" y2="240"/><line x1="0" y1="260" x2="400" y2="260"/><line x1="0" y1="280" x2="400" y2="280"/><line x1="0" y1="300" x2="400" y2="300"/></g>
-<rect x="0" y="132" width="400" height="36" fill="#1f2839"/><rect x="186" y="0" width="28" height="300" fill="#1f2839"/>
-<line x1="0" y1="150" x2="400" y2="150" stroke="#cfa862" stroke-opacity=".5" stroke-dasharray="8 8"/>
-<line x1="200" y1="0" x2="200" y2="300" stroke="#cfa862" stroke-opacity=".5" stroke-dasharray="8 8"/>
-<g fill="none" stroke="#cfa862" stroke-opacity=".7" stroke-width="1.5"><rect x="18" y="26" width="48" height="40"/><rect x="18" y="76" width="48" height="40"/><rect x="18" y="186" width="48" height="40"/><rect x="18" y="236" width="48" height="40"/><rect x="76" y="26" width="48" height="40"/><rect x="76" y="76" width="48" height="40"/><rect x="76" y="186" width="48" height="40"/><rect x="76" y="236" width="48" height="40"/><rect x="128" y="26" width="48" height="40"/><rect x="128" y="76" width="48" height="40"/><rect x="128" y="186" width="48" height="40"/><rect x="128" y="236" width="48" height="40"/><rect x="232" y="26" width="48" height="40"/><rect x="232" y="76" width="48" height="40"/><rect x="232" y="186" width="48" height="40"/><rect x="232" y="236" width="48" height="40"/><rect x="290" y="26" width="48" height="40"/><rect x="290" y="76" width="48" height="40"/><rect x="290" y="186" width="48" height="40"/><rect x="290" y="236" width="48" height="40"/><rect x="342" y="26" width="48" height="40"/><rect x="342" y="76" width="48" height="40"/><rect x="342" y="186" width="48" height="40"/><rect x="342" y="236" width="48" height="40"/></g>
-<rect x="232" y="186" width="56" height="44" fill="#cfa862" fill-opacity=".9"/>
-<circle cx="260" cy="208" r="5" fill="#151c2b"/>
-</svg></div>
+        <div class="media"><div class="cover" aria-hidden="true"><div class="row"><span class="k">Buyer guide</span><span class="n">01</span></div><div><p class="t">Evaluating DTCP-approved open plots</p><div class="tags" style="margin-top:14px"><span>Approvals</span><span>Access</span><span>Total cost</span><span>Site visit</span></div></div></div></div>
         <div class="body"><div class="meta"><span class="chip outline">Buyer guide</span><span>4 min read</span></div>
           <h3 class="h3">A Practical Guide to Evaluating DTCP-Approved Open Plots in Khammam</h3>
           <p>What to review before shortlisting land, from approvals and access to site visits and total acquisition cost.</p><span class="link">Read article →</span></div>
       </a>
       <a class="post-card" href="guide-choosing-property-khammam.html" data-reveal>
-        <div class="media"><img src="assets/images/apartment-property.jpg" alt="Contemporary apartment property" width="900" height="534" loading="lazy"></div>
+        <div class="media"><div class="cover" aria-hidden="true"><div class="row"><span class="k">Property strategy</span><span class="n">02</span></div><div><p class="t">Choosing the right property for your goal</p><div class="tags" style="margin-top:14px"><span>Purpose</span><span>Budget</span><span>Location</span><span>Timeline</span></div></div></div></div>
         <div class="body"><div class="meta"><span class="chip outline">Property strategy</span><span>4 min read</span></div>
           <h3 class="h3">How to Choose the Right Property in Khammam for Your Goal</h3>
           <p>A framework for matching location, budget, intended use and timeline to a more focused property search.</p><span class="link">Read article →</span></div>
@@ -207,10 +233,11 @@
 <section class="sec tight">
   <div class="wrap">
     <div class="cta" data-reveal="scale">
-      <div class="bg" aria-hidden="true"><img src="assets/images/interior-property.jpg" alt="" width="900" height="469" loading="lazy"></div>
+      <div class="bg" aria-hidden="true"><img src="assets/images/interior-property@2x.jpg" alt="" width="1800" height="938" loading="lazy"></div>
       <div class="cta-inner">
-        <div><span class="eyebrow">Start your property journey</span><h2 class="h2">Looking for the right property in and around Khammam?</h2></div>
-        <div class="actions"><a class="btn" href="contact.html">Talk to our team <span class="arr">→</span></a><a class="btn ghost" href="tel:+918247665909">Call +91 82476 65909</a></div>
+        <div><span class="eyebrow">Start your property journey</span><h2 class="h2">Looking for the right property in and around Khammam?</h2>
+          <div class="actions" style="margin-top:28px"><a class="btn" href="contact.html">Talk to our team <span class="arr">→</span></a><a class="btn ghost" href="tel:+918247665909">Call +91 82476 65909</a></div></div>
+        <div class="cta-mark" data-brandmark="intro" data-tone="dark"></div>
       </div>
     </div>
   </div>
@@ -218,26 +245,45 @@
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <p class="big" data-reveal>Let’s find the <a href="contact.html">right ground</a> for you.</p>
-    <div class="foot-grid">
-      <div>
-        <a class="brand" href="index.html" aria-label="Sri Balaji Estates — home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 31 32 12l22 19M17 28v25h30V28M25 53V37h14v16" fill="none" stroke="#cfa862" stroke-width="3.5"/><circle cx="32" cy="30" r="3" fill="#cfa862"/></svg><span><b>SRI BALAJI</b><small>ESTATES</small></span></a>
-        <p>Professional real estate guidance for buyers, investors and families exploring property opportunities in Khammam, Telangana.</p>
+    <div class="foot-top">
+      <div class="foot-intro">
+        <p class="foot-lead">Plots, homes and commercial property in Khammam, with a local team beside you.</p>
+        <a class="btn dark" href="contact.html">Talk to our team <span class="arr">→</span></a>
       </div>
-      <div><h4>Explore</h4><ul><li><a href="properties.html">Properties</a></li><li><a href="services.html">Services</a></li><li><a href="explore.html">Explore menu</a></li><li><a href="concierge.html">Property Concierge</a></li></ul></div>
-      <div><h4>Company</h4><ul><li><a href="about.html">About</a></li><li><a href="insights.html">Insights</a></li><li><a href="contact.html">Contact</a></li></ul></div>
-      <div><h4>Contact</h4><ul><li><a href="tel:+918247665909">+91 82476 65909</a></li><li><a href="mailto:info@sribalajiestates.com">info@sribalajiestates.com</a></li><li>Khammam, Telangana, India</li></ul></div>
+      <nav class="foot-cols" aria-label="Footer">
+        <div><h2 class="foot-h">Explore</h2><ul><li><a href="properties.html">Properties</a></li><li><a href="properties.html#plots">Open plots</a></li><li><a href="services.html">Services</a></li><li><a href="explore.html">Explore menu</a></li></ul></div>
+        <div><h2 class="foot-h">Company</h2><ul><li><a href="about.html">About</a></li><li><a href="insights.html">Insights</a></li><li><a href="index.html#villa">Villa walkthrough</a></li><li><a href="concierge.html">Property Concierge</a></li></ul></div>
+        <div><h2 class="foot-h">Get in touch</h2><ul><li><a href="contact.html">Send an enquiry</a></li><li><a href="contact.html?interest=Site%20visit">Book a site visit</a></li><li><a href="tel:+918247665909">Call the team</a></li></ul></div>
+      </nav>
     </div>
-    <p class="disclaimer">Property availability changes. Information on this website is general guidance, not legal, tax or financial advice. Buyers should independently verify approvals, title and transaction documents with qualified professionals before committing funds.</p>
-    <div class="foot-base"><span>© <span data-year>2026</span> Sri Balaji Estates. All rights reserved.</span><span>Khammam · Telangana</span></div>
+    <div class="foot-mark" data-brandmark="loop" data-tone="light"></div>
+    <div class="foot-info">
+      <div>
+        <p class="foot-name">Sri Balaji Estates</p>
+        <p>Khammam, Telangana, India</p>
+        <p><span class="ci">Phone: <a class="u" href="tel:+918247665909">+91 82476 65909</a></span><span class="sep" aria-hidden="true">·</span><span class="ci">Email: <a class="u" href="mailto:info@sribalajiestates.com">info@sribalajiestates.com</a></span></p>
+      </div>
+      <ul class="foot-tags" aria-label="What we focus on"><li>DTCP-approved open plots</li><li>Residential property</li><li>Commercial property</li><li>Site-visit coordination</li></ul>
+    </div>
+    <div class="foot-legal">
+      <ul><li><a class="u" href="index.html">Home</a></li><li><a class="u" href="properties.html">Properties</a></li><li><a class="u" href="services.html">Services</a></li><li><a class="u" href="insights.html">Insights</a></li><li><a class="u" href="contact.html">Contact</a></li></ul>
+      <p>© <span data-year>2026</span> Sri Balaji Estates. All rights reserved.</p>
+    </div>
+  </div>
+  <div class="foot-band">
+    <div class="wrap">
+      <p>Property availability changes. Information on this website is general guidance, not legal, tax or financial advice. Buyers should independently verify approvals, title and transaction documents with qualified professionals before committing funds.</p>
+      <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false"><span class="mi" aria-hidden="true"></span><span class="ml">Pause motion</span></button>
+    </div>
   </div>
 </footer>
-<a class="fab" href="concierge.html"><span class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg></span>Plan with the Concierge</a>
+<a class="fab" href="concierge.html" aria-label="Plan with the Property Concierge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg><span class="tip" aria-hidden="true">Plan with the Concierge</span></a>
 <nav class="mbar" aria-label="Quick actions">
   <a href="tel:+918247665909"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Call</a>
   <a href="concierge.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg>Concierge</a>
   <a class="primary" href="contact.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Enquire</a>
 </nav>
 <script src="assets/app.js" defer></script>
+<script src="assets/brandmark.js" defer></script>
 </body>
 </html>
