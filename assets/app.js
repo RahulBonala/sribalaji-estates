@@ -177,25 +177,45 @@
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { window.SBEtoast('Copied: ' + t); }, function () { window.SBEtoast(t); });
   });
 
-  /* How-we-help rail: the line fills as the section scrolls past ------------ */
-  var rail = $('[data-rail]'), railFill = rail && $('[data-rail-fill]', rail), railItems = rail ? $$('.hw > li', rail) : [];
+  /* How-we-help path: a line runs from step to step and draws as the section scrolls past */
+  var rail = $('[data-rail]'), railItems = rail ? $$('.hw > li', rail) : [];
+  var railSvg = rail && $('.hw-path', rail), railTrack = rail && $('.hw-track', rail), railFill = rail && $('.hw-fill', rail), railPts = [];
+  function railPath() {
+    if (!railSvg || !railItems.length) return;
+    var r = rail.getBoundingClientRect();
+    railPts = railItems.map(function (li) { var n = $('.hw-node', li).getBoundingClientRect(); return [n.left + n.width / 2 - r.left, n.top + n.height / 2 - r.top]; });
+    var d = 'M' + railPts[0][0].toFixed(1) + ' ' + railPts[0][1].toFixed(1);
+    for (var i = 1; i < railPts.length; i++) {
+      var a0 = railPts[i - 1], b0 = railPts[i];
+      if (Math.abs(b0[0] - a0[0]) < 4) d += ' L' + b0[0].toFixed(1) + ' ' + b0[1].toFixed(1);
+      else { var cx = b0[0] - 70; d += ' C' + cx.toFixed(1) + ' ' + a0[1].toFixed(1) + ' ' + cx.toFixed(1) + ' ' + b0[1].toFixed(1) + ' ' + b0[0].toFixed(1) + ' ' + b0[1].toFixed(1); }
+    }
+    railSvg.setAttribute('viewBox', '0 0 ' + r.width.toFixed(1) + ' ' + r.height.toFixed(1));
+    railTrack.setAttribute('d', d); railFill.setAttribute('d', d);
+  }
   function rails2() {
-    if (!rail) return;
-    var r = rail.getBoundingClientRect(), vh = window.innerHeight;
-    var p = Math.max(0, Math.min(1, (vh * 0.8 - r.top) / (r.height * 0.9)));
+    if (!rail || !railPts.length) return;
+    var r = rail.getBoundingClientRect(), vh = window.innerHeight, n = railItems.length, p;
+    if (window.innerWidth <= 860) {
+      // one column: the line follows a reading line about two thirds down the screen
+      p = (vh * 0.66 - r.top - railPts[0][1]) / Math.max(1, railPts[n - 1][1] - railPts[0][1]);
+    } else p = (vh * 0.86 - r.top) / Math.max(300, r.height * 0.75);
+    p = Math.max(0, Math.min(1, p));
     if (reduce || doc.classList.contains('motion-off')) p = r.top < vh ? 1 : 0;
-    railFill.style.setProperty('--p', p.toFixed(3));
-    var mobile = window.innerWidth <= 860;
-    railItems.forEach(function (li, i) {
-      var lit = mobile ? li.getBoundingClientRect().top < vh * 0.75 : p > 0 && p >= i / railItems.length * 0.98;
-      li.classList.toggle('lit', lit);
-    });
+    railFill.style.strokeDashoffset = (1 - p).toFixed(4);
+    railItems.forEach(function (li, i) { li.classList.toggle('lit', p > 0.001 && p >= i / (n - 1) - 0.002); });
+  }
+  if (rail) {
+    railPath();
+    window.addEventListener('resize', function () { railPath(); rails2(); });
+    window.addEventListener('load', function () { railPath(); rails2(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { railPath(); rails2(); });
   }
 
   /* Concierge steps: the cards stack with CSS sticky; this tracks the active step,
      dims the covered cards and makes the side list jump to a card */
   $$('[data-stack]').forEach(function (st) {
-    var cards = $$('.stk-card', st), links = $$('.stk-nav a', st), tops = [], adv = [], peek = 0, ticking = false;
+    var cards = $$('.stk-card', st), links = $$('.stk-nav a', st), nav = $('.stk-nav ol', st), tops = [], adv = [], peek = 0, ticking = false;
     function measure() {
       tops = cards.map(function (c) { return parseFloat(getComputedStyle(c).top) || 0; });
       peek = cards.length > 1 ? tops[1] - tops[0] : 0;
@@ -218,8 +238,15 @@
       });
       links.forEach(function (a, i) {
         a.classList.toggle('on', i === active);
+        a.parentNode.classList.toggle('cur', i === active);
+        a.parentNode.classList.toggle('done', i < active);
         if (i === active) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current');
       });
+      // the rail beside the steps fills as the cards stack
+      if (nav && cards.length > 1) {
+        var part = active < cards.length - 1 ? parseFloat(cards[active].style.getPropertyValue('--cover')) || 0 : 0;
+        nav.style.setProperty('--sp', Math.min(1, (active + part) / (cards.length - 1)).toFixed(3));
+      }
     }
     function req() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
     links.forEach(function (a, i) {
@@ -278,6 +305,39 @@
       }, { rootMargin: '600px 0px' });
       io3.observe(l3d);
     }
+  }
+
+  /* Hero: a 3D street of villas and open plots (the poster image stays if WebGL is missing) */
+  var h3d = $('[data-hero3d]');
+  if (h3d && 'IntersectionObserver' in window && hasGL) {
+    var appSrc3 = ($('script[src*="assets/app.js"]') || {}).src || location.href;
+    var ioh = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) return;
+      ioh.disconnect();
+      import(new URL('hero3d.js', appSrc3).href).then(function (m) { window.SBEH3D = m.mount(h3d, $('[data-h3d-spots]')); }).catch(function (e) { console.warn('3D hero unavailable', e); });
+    }, { rootMargin: '400px 0px' });
+    ioh.observe(h3d);
+  }
+
+  /* Villa walkthrough player: a villa in the hero (or the button) plays the full video */
+  var vdlg = $('#villa-film');
+  if (vdlg) {
+    var vv = $('video', vdlg);
+    var openVilla = function () {
+      if (!vv.getAttribute('src')) vv.src = vv.getAttribute('data-src');
+      $$('[data-reel] video').forEach(function (x) { if (!x.paused) x.pause(); });
+      if (vdlg.showModal) { if (!vdlg.open) vdlg.showModal(); } else vdlg.setAttribute('open', '');
+      try { vv.currentTime = 0; } catch (e) { /* not loaded yet */ }
+      vv.muted = false;
+      var pr = vv.play();
+      if (pr && pr.catch) pr.catch(function () { vv.muted = true; vv.play().catch(function () {}); });
+    };
+    var closeVilla = function () { vv.pause(); if (vdlg.open && vdlg.close) vdlg.close(); else vdlg.removeAttribute('open'); };
+    vdlg.addEventListener('close', function () { vv.pause(); });
+    vdlg.addEventListener('click', function (e) { if (e.target === vdlg) closeVilla(); });
+    $$('[data-vm-close]', vdlg).forEach(function (b) { b.addEventListener('click', closeVilla); });
+    document.addEventListener('sbe:villa', openVilla);
+    $$('[data-villa-open]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); openVilla(); }); });
   }
 
   /* Villa walkthrough reel ----------------------------------------------- */

@@ -90,7 +90,7 @@ COVERS = {
 }
 
 HEAD = '''<!doctype html>
-<html lang="en-IN">
+<html lang="en-IN"{htmlcls}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -173,7 +173,7 @@ def footer(active):
         <div><h2 class="foot-h">Buyer guides</h2><ul><li><a href="guide-dtcp-open-plots.html">DTCP open plots guide</a></li><li><a href="guide-choosing-property-khammam.html">Choosing property in Khammam</a></li><li><a href="insights.html">All insights</a></li></ul></div>
       </nav>
     </div>
-    <div class="foot-mark"{"" if active == "home" else " data-brand3d"} data-brandmark="loop" data-tone="light"></div>
+    {"" if active == "home" else '<div class="foot-mark" data-brand3d data-brandmark="loop" data-tone="light"></div>'}
     <div class="foot-info">
       <div>
         <p class="foot-name">Sri Balaji Estates</p>
@@ -260,7 +260,7 @@ def build():
             scripts += f'<script src="assets/{s}" defer></script>\n'
         crumb = meta.get("crumb")
         article = meta.get("article")
-        html = (HEAD.format(title=meta["title"], desc=meta["desc"], url=url, site=SITE, ogtype="article" if article else "website",
+        html = (HEAD.format(htmlcls=' class="at-intro"' if "data-intro3d" in body else "", title=meta["title"], desc=meta["desc"], url=url, site=SITE, ogtype="article" if article else "website",
                             ld=ld_json(meta["title"], meta["desc"], url, crumb, article))
                 + header(meta.get("nav", ""), meta.get("out") != "index.html")
                 + '<main id="main">\n' + body.strip() + "\n</main>\n"
