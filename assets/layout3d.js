@@ -1,14 +1,16 @@
 /* Sri Balaji Estates: illustrative plotted layout in 3D.
    A scale-model style scene that assembles as the section scrolls through
    the viewport: boundary → roads → plots → green space → homes.
-   No scroll hijacking: progress is read from the section's position only. */
+   No scroll hijacking: progress is read from the section's position only.
+   Drag (or the rotate buttons) turns the model; the layer buttons show the
+   layout up to that layer. */
 import * as THREE from './vendor/three.module.min.js';
 
 const C = {
   bg: 0xf4efe4, ground: 0xebe3d2, site: 0xf1ead9, road: 0x2a3140, roadEdge: 0x3a4255,
   dash: 0xe2c48a, pad: 0xfbf8f1, outline: 0xa8823f, grass: 0xc7cfac, path: 0xe9dfc8,
   leaf: [0x7f9468, 0x8fa577, 0x6f8660], trunk: 0x8a6f52,
-  wall: 0xfdfbf6, roof: 0x9b8660, glass: 0x243042, gold: 0xcfa862
+  wall: 0xfdfbf6, roof: 0x9b8660, glass: 0x243042, gold: 0xcfa862, door: 0x5b4631, low: 0xece3d1
 };
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -53,7 +55,7 @@ export function mount(stage) {
     ground: mat(C.ground), site: mat(C.site), road: mat(C.road, { roughness: 0.75 }), dash: mat(C.dash, { roughness: 0.6 }),
     pad: mat(C.pad), grass: mat(C.grass), path: mat(C.path), trunk: mat(C.trunk),
     wall: mat(C.wall, { roughness: 0.7 }), roof: mat(C.roof, { roughness: 0.6 }), glass: mat(C.glass, { roughness: 0.25, metalness: 0.2 }),
-    gold: mat(C.gold, { roughness: 0.35, metalness: 0.55 })
+    gold: mat(C.gold, { roughness: 0.35, metalness: 0.55 }), door: mat(C.door, { roughness: 0.6 }), low: mat(C.low)
   };
   const leafM = C.leaf.map(c => mat(c, { flatShading: true }));
   const anim = [];  // { obj, t0, dur, kind, ... }
@@ -82,7 +84,8 @@ export function mount(stage) {
     { x: 0, z: 0, w: W + 22, d: 10, axis: 'x' },
     { x: -24, z: 0, w: 8, d: D, axis: 'z' },
     { x: 24, z: 0, w: 8, d: D, axis: 'z' },
-    { x: 0, z: -D / 2 + 4, w: W, d: 8, axis: 'x' }
+    { x: 0, z: -D / 2 + 4, w: W, d: 8, axis: 'x' },
+    { x: 0, z: D / 2 - 4, w: W, d: 8, axis: 'x' }
   ];
   roads.forEach((r, i) => {
     const g = new THREE.Group();
@@ -91,24 +94,30 @@ export function mount(stage) {
       for (let x = -r.w / 2 + 4; x < r.w / 2 - 2; x += 7) { const ds = box(3.2, 0.06, 0.45, M.dash); ds.castShadow = false; ds.position.set(x, 0.6, 0); g.add(ds); }
     }
     g.position.set(r.x, 0, r.z);
-    scene.add(add(g, 0.12 + i * 0.05, 0.16, 'grow', { axis: r.axis }));
+    scene.add(add(g, 0.12 + i * 0.03, 0.12, 'grow', { axis: r.axis }));
   });
 
-  // Entrance gateway on the avenue
+  // Entrance gateway: on the boundary line, straddling the avenue, with short compound walls
   const gate = new THREE.Group();
-  [-7, 7].forEach(z => { const p = box(1.6, 9, 1.6, M.wall); p.position.set(0, 4.5, z); gate.add(p); });
-  const beam = box(2.2, 1.3, 17.6, M.gold); beam.position.set(0, 9.4, 0); gate.add(beam);
-  gate.position.set(-W / 2 - 3, 0, 0);
-  scene.add(add(gate, 0.2, 0.12, 'rise'));
+  [-6.6, 6.6].forEach(z => {
+    const p = box(1.8, 7.2, 1.8, M.wall); p.position.set(0, 3.6 + 0.2, z); gate.add(p);
+    const cap = box(2.3, 0.5, 2.3, M.gold); cap.position.set(0, 7.65, z); gate.add(cap);
+    const wall = box(0.8, 1.7, 9, M.low); wall.position.set(0, 1.05, z + Math.sign(z) * 5.4); gate.add(wall);
+  });
+  const beam = box(1.5, 1.2, 15, M.wall); beam.position.set(0, 6.6, 0); gate.add(beam);
+  const plate = box(1.62, 0.6, 6, M.gold); plate.castShadow = false; plate.position.set(0, 6.6, 0); gate.add(plate);
+  gate.position.set(-W / 2, 0, 0);
+  scene.add(add(gate, 0.22, 0.12, 'rise'));
 
   // Blocks of plots
+  const zi = 6.8, zo = D / 2 - 8.8; // a planted verge between the avenue and the first row
   const blocks = [
-    { x0: -W / 2 + 2, x1: -28, z0: 5.6, z1: D / 2 - 2 },
-    { x0: -20, x1: 20, z0: 5.6, z1: D / 2 - 2, park: true },
-    { x0: 28, x1: W / 2 - 2, z0: 5.6, z1: D / 2 - 2 },
-    { x0: -W / 2 + 2, x1: -28, z0: -D / 2 + 8.6, z1: -5.6 },
-    { x0: -20, x1: 20, z0: -D / 2 + 8.6, z1: -5.6 },
-    { x0: 28, x1: W / 2 - 2, z0: -D / 2 + 8.6, z1: -5.6 }
+    { x0: -W / 2 + 2, x1: -28, z0: zi, z1: zo },
+    { x0: -20, x1: 20, z0: zi, z1: zo, park: true },
+    { x0: 28, x1: W / 2 - 2, z0: zi, z1: zo },
+    { x0: -W / 2 + 2, x1: -28, z0: -zo, z1: -zi },
+    { x0: -20, x1: 20, z0: -zo, z1: -zi },
+    { x0: 28, x1: W / 2 - 2, z0: -zo, z1: -zi }
   ];
   const plots = [];
   const outlineMat = new THREE.LineBasicMaterial({ color: C.outline, transparent: true, opacity: 0 });
@@ -125,36 +134,40 @@ export function mount(stage) {
   const homeIdx = new Set();
   plots.forEach((p, i) => { if (rnd() < 0.36) homeIdx.add(i); });
   plots.forEach((p, i) => {
-    const t0 = 0.34 + (i / plots.length) * 0.22;
+    const t0 = 0.36 + (i / plots.length) * 0.2;
     const pad = box(p.pw, 0.5, p.pd, M.pad); pad.castShadow = false; pad.position.set(p.cx, 0.45, p.cz);
     scene.add(add(pad, t0, 0.1, 'pop'));
     const e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(p.pw, 0.01, p.pd)), outlineMat.clone());
     e.position.set(p.cx, 0.72, p.cz); scene.add(add(e, t0 + 0.02, 0.1, 'fade', { to: 0.85 }));
     if (homeIdx.has(i)) {
-      const h = house(p, i);
+      const h = house(p);
       scene.add(add(h, 0.7 + (anim.filter(a => a.kind === 'house').length) * 0.014, 0.14, 'house'));
     }
   });
 
-  function house(p, i) {
-    const g = new THREE.Group();
-    const two = rnd() < 0.5, w = Math.min(p.pw - 2.4, 7.2), d = Math.min(p.pd - 5, 9), h = two ? 6.4 : 3.6;
-    const body = box(w, h, d, M.wall); body.position.y = h / 2 + 0.7; g.add(body);
-    if (two && rnd() < 0.6) { // modern flat roof with an overhang slab
-      const slab = box(w + 1.2, 0.45, d + 1.2, M.roof); slab.position.y = h + 0.95; g.add(slab);
-    } else { // pitched roof
-      const shape = new THREE.Shape(); shape.moveTo(-w / 2 - 0.5, 0); shape.lineTo(w / 2 + 0.5, 0); shape.lineTo(0, 2.6); shape.closePath();
-      const roof = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: d + 0.8, bevelEnabled: false }), M.roof);
-      roof.castShadow = true; roof.position.set(0, h + 0.7, -(d + 0.8) / 2); g.add(roof);
+  // A modest home set back on its plot: front yard, low fence with a gate, driveway to the door
+  function house(p) {
+    const g = new THREE.Group(), base = 0.7;
+    const two = rnd() < 0.45, w = Math.min(p.pw - 3, 6.2), d = Math.min(p.pd - 7, 6.8), h = two ? 5.2 : 3.3, back = 1.4;
+    const body = box(w, h, d, M.wall); body.position.set(0, base + h / 2, -back); g.add(body);
+    if (two && rnd() < 0.5) {
+      const slab = box(w + 1, 0.4, d + 1, M.roof); slab.position.set(0, base + h + 0.2, -back); g.add(slab);
+    } else {
+      const shape = new THREE.Shape(); shape.moveTo(-w / 2 - 0.45, 0); shape.lineTo(w / 2 + 0.45, 0); shape.lineTo(0, two ? 2.1 : 1.9); shape.closePath();
+      const roof = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: d + 0.7, bevelEnabled: false }), M.roof);
+      roof.castShadow = true; roof.position.set(0, base + h, -back - (d + 0.7) / 2); g.add(roof);
     }
-    if (two) { // ground-floor wing with a terrace
-      const ww = w * 0.55, wd = d * 0.5, wing = box(ww, 3.2, wd, M.wall);
-      wing.position.set(w / 2 - ww / 2 + 1.4, 2.3, d / 2 + wd / 2 - 1.2); g.add(wing);
-      const rail = box(ww, 0.5, 0.18, M.gold); rail.castShadow = false; rail.position.set(wing.position.x, 4.15, d / 2 + wd - 1.25); g.add(rail);
-    }
-    const win = box(w * 0.55, h * 0.36, 0.2, M.glass); win.castShadow = false; win.position.set(0, h * 0.55 + 0.7, (d / 2 + 0.05)); g.add(win);
-    const gateM = box(w * 0.3, 0.6, 0.25, M.gold); gateM.position.set(0, 0.95, p.pd / 2 - 0.6); g.add(gateM);
-    g.position.set(p.cx, 0, p.cz + (p.facing < 0 ? -1 : 1) * 0.8);
+    const front = -back + d / 2 + 0.07;
+    const door = box(1.05, 2.05, 0.14, M.door); door.castShadow = false; door.position.set(-w / 4, base + 1.03, front); g.add(door);
+    const win = (x, y) => { const m = box(1.3, 1.05, 0.12, M.glass); m.castShadow = false; m.position.set(x, y, front); g.add(m); };
+    win(w / 4, base + 1.6); if (two) { win(-w / 4, base + h - 1.5); win(w / 4, base + h - 1.5); }
+    const fz = p.pd / 2 - 0.45, gw = 2.2, gx = -w / 4;      // fence along the road edge, gap at the gate
+    const l = gx - gw / 2 + p.pw / 2 - 0.5, r = p.pw / 2 - 0.5 - (gx + gw / 2);
+    const f1 = box(l, 0.8, 0.25, M.low); f1.position.set(-p.pw / 2 + 0.5 + l / 2, base + 0.4, fz); g.add(f1);
+    const f2 = box(r, 0.8, 0.25, M.low); f2.position.set(gx + gw / 2 + r / 2, base + 0.4, fz); g.add(f2);
+    const leaf = box(gw * 0.9, 0.6, 0.12, M.gold); leaf.castShadow = false; leaf.position.set(gx, base + 0.35, fz); g.add(leaf);
+    const dl = fz - front; const drive = box(1.6, 0.05, dl, M.path); drive.castShadow = false; drive.position.set(gx, base + 0.03, front + dl / 2); g.add(drive);
+    g.position.set(p.cx, 0, p.cz);
     g.rotation.y = p.facing < 0 ? Math.PI : 0;
     return g;
   }
@@ -183,7 +196,7 @@ export function mount(stage) {
   // Avenue trees
   for (let x = -W / 2 + 6; x < W / 2; x += 11) {
     if (Math.abs(x - 24) < 6 || Math.abs(x + 24) < 6) continue;
-    [-1, 1].forEach(s => scene.add(add(tree(x, s * 6.2, 0.62), 0.6 + (x + W / 2) / W * 0.1, 0.1, 'tree')));
+    [-1, 1].forEach(s => scene.add(add(tree(x, s * 5.95, 0.62), 0.6 + (x + W / 2) / W * 0.1, 0.1, 'tree')));
   }
 
   // Start every animated object hidden
@@ -204,15 +217,17 @@ export function mount(stage) {
     }
   }
 
-  // Camera path: plan view → three-quarter model view
-  const target = new THREE.Vector3(2, 0, 4);
+  // Camera: plan view → three-quarter model view, plus the visitor's own rotation
+  const target = new THREE.Vector3(0, 0, 0);
   let pointerX = 0, pointerY = 0, px = 0, py = 0;
+  let userAz = 0, azGoal = 0, userEl = 0, elGoal = 0, lastTouch = -1e9, dragging = false;
   function placeCamera(s, t) {
     const e = ease(clamp(s * 1.15));
-    const elev = lerp(78, 33, e) * Math.PI / 180;
-    const az = (lerp(-8, 34, e) + Math.sin(t * 0.00012) * 2.5 + px * 4) * Math.PI / 180;
+    const elev = clamp(lerp(78, 33, e) + userEl, 14, 86) * Math.PI / 180;
+    const sway = dragging || t - lastTouch < 6000 ? 0 : Math.sin(t * 0.00012) * 2.5;
+    const az = (lerp(-8, 34, e) + sway + px * 4 + userAz) * Math.PI / 180;
     const aspect = camera.aspect;
-    const dist = lerp(205, 196, e) * (aspect < 1.1 ? 1.28 : aspect < 1.4 ? 1.15 : 1);
+    const dist = lerp(205, 196, e) * (aspect < 1.1 ? 1.42 : aspect < 1.4 ? 1.27 : 1.13);
     camera.position.set(
       target.x + Math.sin(az) * Math.cos(elev) * dist,
       Math.sin(elev) * dist + py * 6,
@@ -235,49 +250,100 @@ export function mount(stage) {
   // Progress from the section's position (no pinning, no wheel capture)
   const section = stage.closest('section') || stage;
   const stages = Array.from(section.querySelectorAll('[data-l3d-stage]'));
+  const note = section.querySelector('[data-l3d-note]');
   const meter = section.querySelector('[data-l3d-meter]');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = window.matchMedia('(pointer: fine)').matches;
   const still = () => reduce || document.documentElement.classList.contains('motion-off');
+  const MARKS = [0.02, 0.14, 0.36, 0.52, 0.7], ENDS = [0.135, 0.355, 0.515, 0.695, 1];
+  let override = null, overrideY = 0;
   function targetProgress() {
     const r = stage.getBoundingClientRect(), vh = window.innerHeight;
     return clamp((vh - r.top) / (vh * 0.55 + r.height * 0.55));
   }
   let cur = still() ? 1 : targetProgress() * 0.2, visible = false, raf = 0, last = 0, lastStage = -1;
   function updateUI(s) {
-    const marks = [0.02, 0.14, 0.34, 0.52, 0.7];
-    let k = 0; marks.forEach((m, i) => { if (s >= m) k = i; });
+    let k = 0; MARKS.forEach((m, i) => { if (s >= m - 0.001) k = i; });
     if (k !== lastStage) {
       lastStage = k;
-      stages.forEach((el, i) => { el.classList.toggle('on', i <= k); el.classList.toggle('now', i === k); });
+      stages.forEach((el, i) => {
+        el.classList.toggle('on', i <= k); el.classList.toggle('now', i === k);
+        el.setAttribute('aria-pressed', i === k ? 'true' : 'false');
+      });
+      if (note && stages[k]) note.textContent = stages[k].getAttribute('data-desc') || '';
     }
     if (meter) meter.style.transform = 'scaleX(' + clamp(s / 0.86).toFixed(3) + ')';
   }
   function frame(t) {
     raf = 0;
     const dt = Math.min(64, t - (last || t)); last = t;
-    const goal = still() ? 1 : targetProgress();
+    const goal = override != null ? override : still() ? 1 : targetProgress();
     cur += (goal - cur) * (1 - Math.pow(0.0025, dt / 1000));
     if (Math.abs(goal - cur) < 0.0005) cur = goal;
+    // a slow turntable once the layout is complete, until the visitor takes over
+    const turning = !still() && !dragging && cur > 0.985 && t - lastTouch > 6000;
+    if (turning) azGoal += dt * 0.004;
+    if (still()) { userAz = azGoal; userEl = elGoal; }
+    else { const k = dragging ? 1 : 1 - Math.pow(0.004, dt / 1000); userAz += (azGoal - userAz) * k; userEl += (elGoal - userEl) * k; }
     px += (pointerX - px) * 0.05; py += (pointerY - py) * 0.05;
     apply(cur); placeCamera(cur, still() ? 0 : t); updateUI(cur);
     renderer.render(scene, camera);
     stage.classList.add('ready');
-    if (visible && !still() && (cur !== goal || fine)) raf = requestAnimationFrame(frame);
+    const settling = Math.abs(azGoal - userAz) > 0.02 || Math.abs(elGoal - userEl) > 0.02;
+    if (visible && !still() && (cur !== goal || fine || turning || settling || dragging)) raf = requestAnimationFrame(frame);
   }
   const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
   new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) kick(); }, { rootMargin: '120px 0px' }).observe(stage);
   window.addEventListener('resize', () => { size(); kick(); });
-  window.addEventListener('scroll', () => { if (visible) kick(); }, { passive: true });
+  window.addEventListener('scroll', () => {
+    if (override != null && Math.abs(window.pageYOffset - overrideY) > 80) override = null; // scrolling hands control back
+    if (visible) kick();
+  }, { passive: true });
   window.addEventListener('sbe:motion', () => { if (still()) cur = 1; kick(); });
   if (fine) {
     stage.addEventListener('pointermove', e => {
+      if (dragging) return;
       const r = stage.getBoundingClientRect();
       pointerX = (e.clientX - r.left) / r.width * 2 - 1; pointerY = (e.clientY - r.top) / r.height * 2 - 1; kick();
     });
     stage.addEventListener('pointerleave', () => { pointerX = pointerY = 0; kick(); });
   }
+
+  // Drag to rotate: sideways turns the model; with a mouse, up and down tilts it.
+  // Touch keeps vertical swipes for page scrolling (touch-action: pan-y on the canvas).
+  const touched = () => { lastTouch = performance.now(); stage.classList.add('touched'); };
+  let sx = 0, sy = 0, az0 = 0, el0 = 0, pid = null;
+  canvas.addEventListener('pointerdown', e => {
+    if (e.button !== undefined && e.button !== 0) return;
+    pid = e.pointerId; dragging = true; sx = e.clientX; sy = e.clientY; az0 = azGoal; el0 = elGoal;
+    try { canvas.setPointerCapture(pid); } catch (err) { /* ignore */ }
+    stage.classList.add('dragging'); touched(); kick();
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging || e.pointerId !== pid) return;
+    azGoal = az0 - (e.clientX - sx) * 0.4;
+    if (e.pointerType === 'mouse') elGoal = clamp(el0 + (e.clientY - sy) * 0.25, -20, 48);
+    lastTouch = performance.now(); kick();
+  });
+  const end = e => { if (e.pointerId !== pid) return; dragging = false; pid = null; stage.classList.remove('dragging'); kick(); };
+  canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
+
+  section.querySelectorAll('[data-l3d-rot]').forEach(b => b.addEventListener('click', () => {
+    azGoal += 45 * parseFloat(b.getAttribute('data-l3d-rot')); touched(); kick();
+  }));
+  const resetB = section.querySelector('[data-l3d-reset]');
+  if (resetB) resetB.addEventListener('click', () => {
+    azGoal = Math.round(userAz / 360) * 360; elGoal = 0; override = null; lastTouch = performance.now(); kick();
+  });
+  stages.forEach((b, i) => b.addEventListener('click', () => {
+    override = ENDS[i]; overrideY = window.pageYOffset; touched(); kick();
+  }));
+
   if (document.fonts) document.fonts.ready.then(() => { size(); kick(); });
   kick();
-  return { renderer, scene, camera, setProgress: v => { cur = v; apply(v); placeCamera(v, 0); updateUI(v); renderer.render(scene, camera); } };
+  return {
+    renderer, scene, camera,
+    setProgress: v => { cur = v; apply(v); placeCamera(v, 0); updateUI(v); renderer.render(scene, camera); },
+    rotate: (az, el) => { azGoal = userAz = az; elGoal = userEl = el || 0; lastTouch = performance.now(); placeCamera(cur, 0); renderer.render(scene, camera); }
+  };
 }

@@ -192,73 +192,77 @@
     });
   }
 
-  /* Concierge preview: auto-plays through the six steps while visible ------ */
-  $$('[data-demo]').forEach(function (demo) {
-    var tabs = $$('[role="tab"]', demo), panels = $$('[role="tabpanel"]', demo), pauseB = $('[data-demo-pause]', demo);
-    var DUR = 4200, cur = 0, t0 = 0, elapsed = 0, raf = 0, inView = false, userPaused = false, hover = false;
-    function still() { return reduce || doc.classList.contains('motion-off'); }
-    function show(k, focus) {
-      cur = (k + tabs.length) % tabs.length; elapsed = 0; t0 = 0;
-      tabs.forEach(function (t, i) {
-        var on = i === cur;
-        t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
-        t.classList.toggle('done', i < cur);
-        $('.bar i', t).style.transform = i < cur ? 'scaleX(1)' : 'scaleX(0)';
-        panels[i].hidden = !on;
+  /* Concierge steps: the cards stack with CSS sticky; this tracks the active step,
+     dims the covered cards and makes the side list jump to a card */
+  $$('[data-stack]').forEach(function (st) {
+    var cards = $$('.stk-card', st), links = $$('.stk-nav a', st), tops = [], adv = [], peek = 0, ticking = false;
+    function measure() {
+      tops = cards.map(function (c) { return parseFloat(getComputedStyle(c).top) || 0; });
+      peek = cards.length > 1 ? tops[1] - tops[0] : 0;
+      // equal card bodies keep the stack tidy; on phones the tallest card sets the height
+      st.style.removeProperty('--body-h');
+      if (window.innerWidth <= 760) st.style.setProperty('--body-h', Math.max.apply(null, cards.map(function (c) { return $('.stk-body', c).offsetHeight; })) + 'px');
+      // distance from one card's natural top to the next one's
+      adv = cards.map(function (c, i) { var nx = cards[i + 1]; return c.offsetHeight + (nx ? parseFloat(getComputedStyle(nx).marginTop) || 0 : 0); });
+    }
+    function update() {
+      ticking = false;
+      var active = 0, rs = cards.map(function (c) { return c.getBoundingClientRect(); });
+      cards.forEach(function (c, i) {
+        if (rs[i].top <= tops[i] + 2) active = i;
+        var cover = 0;
+        if (i < cards.length - 1) {
+          cover = Math.min(1, Math.max(0, (rs[i].top + adv[i] - rs[i + 1].top) / Math.max(1, adv[i] - peek)));
+        }
+        c.style.setProperty('--cover', cover.toFixed(3));
       });
-      if (focus) tabs[cur].focus();
+      links.forEach(function (a, i) {
+        a.classList.toggle('on', i === active);
+        if (i === active) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current');
+      });
     }
-    function running() { return inView && !userPaused && !hover && !still(); }
-    function tick(t) {
-      raf = 0;
-      if (!running()) { t0 = 0; return; }
-      if (!t0) t0 = t - elapsed;
-      elapsed = t - t0;
-      var k = Math.min(1, elapsed / DUR);
-      $('.bar i', tabs[cur]).style.transform = 'scaleX(' + k.toFixed(3) + ')';
-      if (k >= 1) show(cur + 1);
-      raf = requestAnimationFrame(tick);
-    }
-    function go() { if (!raf && running()) raf = requestAnimationFrame(tick); }
-    function syncPause() {
-      var p = userPaused || still();
-      pauseB.setAttribute('aria-pressed', p);
-      $('.sr-only', pauseB).textContent = p ? 'Play preview' : 'Pause preview';
-    }
-    tabs.forEach(function (t, i) {
-      t.addEventListener('click', function () { userPaused = true; syncPause(); show(i); });
-      t.addEventListener('keydown', function (e) {
-        var k = { ArrowRight: 1, ArrowLeft: -1, Home: 'h', End: 'e' }[e.key]; if (!k) return;
-        e.preventDefault(); userPaused = true; syncPause();
-        show(k === 'h' ? 0 : k === 'e' ? tabs.length - 1 : cur + k, true);
+    function req() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+    links.forEach(function (a, i) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        // natural (un-stuck) position of card i = list top + heights of the cards before it
+        var y = cards[0].parentNode.getBoundingClientRect().top + window.pageYOffset;
+        for (var k = 0; k < i; k++) y += adv[k];
+        window.scrollTo({ top: y - tops[i] + 1, behavior: reduce ? 'auto' : 'smooth' });
       });
     });
-    pauseB.addEventListener('click', function () {
-      if (still()) { window.SBEtoast('Motion is paused site-wide. Use “Play motion” in the footer.'); return; }
-      userPaused = !userPaused; syncPause(); go();
-    });
-    demo.addEventListener('mouseenter', function () { hover = true; });
-    demo.addEventListener('mouseleave', function () { hover = false; go(); });
-    demo.addEventListener('focusin', function () { hover = true; });
-    demo.addEventListener('focusout', function (e) { if (!demo.contains(e.relatedTarget)) { hover = false; go(); } });
-    new IntersectionObserver(function (es) { inView = es[0].isIntersecting; go(); }, { threshold: 0.4 }).observe(demo);
-    window.addEventListener('sbe:motion', function () { syncPause(); go(); });
-    show(0); syncPause();
+    measure(); update();
+    window.addEventListener('scroll', req, { passive: true });
+    window.addEventListener('resize', function () { measure(); req(); });
   });
 
-  /* 3D line logo in the footer (falls back to the 2D brand mark) ---------- */
-  var b3d = $('[data-brand3d]');
-  if (b3d && !reduce && 'IntersectionObserver' in window) {
-    var hasGL = (function () { try { var c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
-    if (hasGL) {
-      var appSrc2 = ($('script[src*="assets/app.js"]') || {}).src || location.href;
+  /* 3D line logo: landing intro and footer (falls back to the 2D brand mark) */
+  var b3ds = $$('[data-brand3d]');
+  var hasGL = (function () { try { var c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
+  var fail3d = function (el) { el.classList.add('b3d-fail'); };
+  if (b3ds.length && !reduce && hasGL && 'IntersectionObserver' in window) {
+    var appSrc2 = ($('script[src*="assets/app.js"]') || {}).src || location.href;
+    window.SBEB3DS = [];
+    b3ds.forEach(function (host) {
       var iob = new IntersectionObserver(function (es) {
         if (!es[0].isIntersecting) return;
         iob.disconnect();
-        import(new URL('brand3d.js', appSrc2).href).then(function (m) { window.SBEB3D = m.mount(b3d); }).catch(function (e) { console.warn('3D logo unavailable', e); });
+        import(new URL('brand3d.js', appSrc2).href).then(function (m) {
+          var api = m.mount(host);
+          if (!api) return fail3d(host);
+          window.SBEB3DS.push(api); window.SBEB3D = window.SBEB3D || api;
+        }).catch(function (e) { fail3d(host); console.warn('3D logo unavailable', e); });
       }, { rootMargin: '500px 0px' });
-      iob.observe(b3d);
-    }
+      iob.observe(host);
+    });
+    // never leave the intro empty: show the 2D mark if the 3D has not started after a few seconds
+    setTimeout(function () { b3ds.forEach(function (h) { if (!h.classList.contains('b3d-on')) fail3d(h); }); }, 4000);
+  } else b3ds.forEach(fail3d);
+
+  /* Landing intro: the animation is the brand moment, so the header logo waits until you scroll */
+  var intro = $('[data-intro3d]');
+  if (intro && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { document.documentElement.classList.toggle('at-intro', es[0].intersectionRatio > 0.55); }, { threshold: [0, 0.55, 1] }).observe(intro);
   }
 
   /* 3D layout: load Three.js only when the section gets close ------------- */

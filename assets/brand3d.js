@@ -163,6 +163,13 @@ export function mount(host) {
   const camera = new THREE.PerspectiveCamera(30, 2, 0.5, 200);
   const { segs: text, shapes } = wordmark(), plot = plotSegments();
   const N = Math.max(text.length, plot.length);
+  // data-tone="dark" = drawn on a dark background: cream letters and brighter colours (the glow is a CSS blur)
+  const darkBg = host.getAttribute('data-tone') === 'dark';
+  const pad = parseFloat(host.getAttribute('data-b3d-pad')) || 1;
+  const TEXT = darkBg ? new THREE.Color(0xf5f1e8) : INK;
+  const NIGHT = [[INK, 0xf5f1e8], [GOLD, 0xdcb874], [GOLD2, 0xeccd8f], [LOT, 0xb3a37f], [LEAF, 0x9cc488], [KERB, 0xd4d9e2], [WALL, 0xa3acbb]]
+    .map(([a, b]) => [a, new THREE.Color(b)]);
+  const tint = c => { if (!darkBg) return c; const m = NIGHT.find(([a]) => a.equals(c)); return m ? m[1] : c; };
 
   // Pair segments proportionally, so S, R, I become the boundary and ESTATES becomes the home
   const counts = {}, seen = {}, S = [];
@@ -171,7 +178,7 @@ export function mount(host) {
   for (let i = 0; i < N; i++) {
     const t = text[Math.min(text.length - 1, Math.floor(i * text.length / N))];
     const p = plot[Math.min(plot.length - 1, Math.floor(i * plot.length / N))];
-    S.push({ ta: t.a, tb: t.b, pa: p.a, pb: p.b, color: p.color, stage: p.stage, rank: p.rank, g: i / (N - 1) });
+    S.push({ ta: t.a, tb: t.b, pa: p.a, pb: p.b, color: tint(p.color), stage: p.stage, rank: p.rank, g: i / (N - 1) });
   }
 
   // Crisp screen-space lines
@@ -185,18 +192,18 @@ export function mount(host) {
   const posBuf = geo.attributes.instanceStart.data, colBuf = geo.attributes.instanceColorStart.data;
 
   // Solid wordmark
-  const fillMat = new THREE.MeshBasicMaterial({ color: INK, transparent: true, opacity: 1, depthWrite: false });
+  const fillMat = new THREE.MeshBasicMaterial({ color: TEXT, transparent: true, opacity: 1, depthWrite: false });
   const fill = new THREE.Mesh(new THREE.ShapeGeometry(shapes, 6), fillMat);
   fill.position.z = -0.002; scene.add(fill);
 
   // Soft solids for the finished scene: road surface and the home (hides the lines behind it)
-  const roadMat = new THREE.MeshBasicMaterial({ color: 0x0e1320, transparent: true, opacity: 0, depthWrite: false });
+  const roadMat = new THREE.MeshBasicMaterial({ color: darkBg ? 0xffffff : 0x0e1320, transparent: true, opacity: 0, depthWrite: false });
   const road = new THREE.Group();
   const plane = (w, d, x, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), roadMat); m.rotation.x = -Math.PI / 2; m.position.set(x, -0.003, z); road.add(m); };
   plane(W * 2, RZ * 2, 0, 0); plane(RX1 - RX0, D - RZ, (RX0 + RX1) / 2, (D + RZ) / 2); plane(RX1 - RX0, D - RZ, (RX0 + RX1) / 2, -(D + RZ) / 2);
   scene.add(road);
   const solid = color => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2, side: THREE.DoubleSide });
-  const homeMat = solid(0xfbf8f1), roofMat = solid(0xefe3c8);
+  const homeMat = solid(darkBg ? 0x1a2233 : 0xfbf8f1), roofMat = solid(darkBg ? 0x3b3324 : 0xefe3c8);
   const home = new THREE.Group(), H = HOUSE;
   const body = new THREE.Mesh(new THREE.BoxGeometry(H.w * 2, H.h, H.d * 2), homeMat); body.position.set(H.x, H.h / 2, H.z); home.add(body);
   const tri = new THREE.Shape([new THREE.Vector2(-H.w - H.ov, 0), new THREE.Vector2(H.w + H.ov, 0), new THREE.Vector2(0, H.rh)]);
@@ -212,7 +219,7 @@ export function mount(host) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
-    lineMat.linewidth = 1.3 * dpr;
+    lineMat.linewidth = (darkBg ? 1.5 : 1.3) * dpr;
     camera.aspect = w / h; camera.updateProjectionMatrix();
   }
 
@@ -222,9 +229,10 @@ export function mount(host) {
 
   function pose(t) {
     const b = ease(clamp((t - 1.8) / 1.9)) - ease(clamp((t - BACK - 0.1) / 1.8));
-    const dF = fitDist(17.6, 5.6), dP = fitDist(15.6, 8.4);
+    const portrait = camera.aspect < 0.8, pd = portrait ? Math.min(pad, 1.02) : pad, pp = portrait ? 1.08 : Math.max(1, pad * 0.86);
+    const dF = fitDist(17.6 * pd, 5.6 * pd), dP = fitDist(15.6 * pp, 8.4 * pp);
     front.set(0, -0.3, dF);
-    const az = (24 + Math.sin(t / CYCLE * Math.PI * 2) * 5) * Math.PI / 180, el = 29 * Math.PI / 180;
+    const az = (24 + Math.sin(t / CYCLE * Math.PI * 2) * 5) * Math.PI / 180, el = (portrait ? 42 : 29) * Math.PI / 180;
     plotPos.set(Math.sin(az) * Math.cos(el) * dP, Math.sin(el) * dP, Math.cos(az) * Math.cos(el) * dP);
     camera.position.copy(front).lerp(plotPos, b);
     look.set(lerp(0, 0.3, b), lerp(-0.3, 0.3, b), lerp(0, 0.5, b));
@@ -235,7 +243,7 @@ export function mount(host) {
     fill.visible = fillMat.opacity > 0.005;
     lineMat.opacity = clamp(1 - fillMat.opacity * 1.15); // outline only shows once the solid letters lift away
     const cut = ease(clamp((t - CUT) / 0.5)) - ease(clamp((t - (CYCLE - 1.25)) / 0.5));
-    roadMat.opacity = 0.06 * (ease(clamp((t - 4.0) / 0.8)) - ease(clamp((t - BACK) / 0.6)));
+    roadMat.opacity = (darkBg ? 0.045 : 0.06) * (ease(clamp((t - 4.0) / 0.8)) - ease(clamp((t - BACK) / 0.6)));
     const hv = ease(clamp((t - 7.7) / 0.7)) - ease(clamp((t - BACK) / 0.5));
     homeMat.opacity = roofMat.opacity = 0.94 * hv; home.visible = hv > 0.01;
 
@@ -254,7 +262,7 @@ export function mount(host) {
       A.sub(M).multiplyScalar(shrink).add(M); B.sub(M).multiplyScalar(shrink).add(M);
       const o = i * 6;
       pos[o] = A.x; pos[o + 1] = A.y; pos[o + 2] = A.z; pos[o + 3] = B.x; pos[o + 4] = B.y; pos[o + 5] = B.z;
-      const c = s.color, r = lerp(INK.r, c.r, k), g = lerp(INK.g, c.g, k), bl = lerp(INK.b, c.b, k);
+      const c = s.color, r = lerp(TEXT.r, c.r, k), g = lerp(TEXT.g, c.g, k), bl = lerp(TEXT.b, c.b, k);
       col[o] = col[o + 3] = r; col[o + 1] = col[o + 4] = g; col[o + 2] = col[o + 5] = bl;
     }
     posBuf.array.set(pos); posBuf.needsUpdate = true;

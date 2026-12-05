@@ -170,9 +170,10 @@ def footer(active):
         <div><h2 class="foot-h">Explore</h2><ul><li><a href="properties.html">Properties</a></li><li><a href="properties.html#plots">Open plots</a></li><li><a href="services.html">Services</a></li><li><a href="explore.html">Explore menu</a></li></ul></div>
         <div><h2 class="foot-h">Company</h2><ul><li><a href="about.html">About</a></li><li><a href="insights.html">Insights</a></li><li><a href="index.html#villa">Villa walkthrough</a></li><li><a href="concierge.html">Property Concierge</a></li></ul></div>
         <div><h2 class="foot-h">Get in touch</h2><ul><li><a href="contact.html">Send an enquiry</a></li><li><a href="contact.html?interest=Site%20visit">Book a site visit</a></li><li><a href="tel:+918247665909">Call the team</a></li></ul></div>
+        <div><h2 class="foot-h">Buyer guides</h2><ul><li><a href="guide-dtcp-open-plots.html">DTCP open plots guide</a></li><li><a href="guide-choosing-property-khammam.html">Choosing property in Khammam</a></li><li><a href="insights.html">All insights</a></li></ul></div>
       </nav>
     </div>
-    <div class="foot-mark" data-brand3d data-brandmark="loop" data-tone="light"></div>
+    <div class="foot-mark"{"" if active == "home" else " data-brand3d"} data-brandmark="loop" data-tone="light"></div>
     <div class="foot-info">
       <div>
         <p class="foot-name">Sri Balaji Estates</p>
@@ -196,8 +197,8 @@ def footer(active):
 {fab}
 <nav class="mbar" aria-label="Quick actions">
   <a href="tel:+918247665909">{ICONS["phone"]}Call</a>
-  <a href="concierge.html">{ICONS["spark"]}Concierge</a>
-  <a class="primary" href="contact.html">{ICONS["chat"]}Enquire</a>
+  <a{' class="primary" aria-current="page"' if active == "concierge" else ""} href="concierge.html">{ICONS["spark"]}Concierge</a>
+  <a{"" if active == "concierge" else ' class="primary"'}{' aria-current="page"' if active == "contact" else ""} href="contact.html">{ICONS["chat"]}Enquire</a>
 </nav>
 '''
 

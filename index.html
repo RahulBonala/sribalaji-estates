@@ -52,11 +52,19 @@
   </div>
 </div>
 <main id="main">
-<section class="hero">
+<section class="intro3d" data-intro3d aria-label="Sri Balaji Estates">
+  <div class="i3-stage" data-brand3d data-b3d-pad="1.32" data-brandmark="intro" data-tone="dark"></div>
+  <div class="wrap i3-copy">
+    <span class="eyebrow">Sri Balaji Estates · Khammam</span>
+    <p class="i3-line">From a name to a neighbourhood: plots, roads, green space and the home you will build.</p>
+    <a class="i3-cue" href="#hero"><i aria-hidden="true"></i>Scroll to explore</a>
+  </div>
+</section>
+<section class="hero" id="hero">
   <div class="hero-media" aria-hidden="true" data-parallax="0.18">
     <picture>
       <source type="image/webp" srcset="assets/images/hero-property@2x.webp">
-      <img src="assets/images/hero-property@2x.jpg" alt="" width="2400" height="1406" fetchpriority="high">
+      <img src="assets/images/hero-property@2x.jpg" alt="" width="2400" height="1406">
     </picture>
   </div>
   <div class="wrap">
@@ -110,20 +118,24 @@
     <span class="eyebrow" data-reveal>Open plots, explained</span>
     <div class="intro-grid">
       <h2 class="h2 split-words" id="l3d-title">How a plotted layout <em class="accent">comes together.</em></h2>
-      <p class="lead" data-reveal>Scroll to watch an illustrative layout build up from a marked boundary to roads, plots, green space and homes. Each layer is something worth checking when you shortlist a real one.</p>
+      <p class="lead" data-reveal>Scroll to watch an illustrative layout build up from a marked boundary to roads, plots, green space and homes. Drag to turn it, or tap a layer to see it on its own. Each layer is something worth checking when you shortlist a real one.</p>
     </div>
     <div class="l3d" data-l3d>
-      <div class="l3d-canvas"><img class="l3d-poster" src="assets/images/layout-3d.jpg" srcset="assets/images/layout-3d.webp" alt="" width="1600" height="900" loading="lazy"></div>
-      <p class="sr-only">An illustrative 3D model of a plotted residential layout: a marked site boundary, a main avenue with cross roads, rows of individual plots, a central park and a few completed homes.</p>
-      <span class="l3d-tag">Illustrative layout · not a specific project</span>
-      <ol class="l3d-legend">
-        <li data-l3d-stage><b>Boundary</b><span>Survey stones and the approved site outline</span></li>
-        <li data-l3d-stage><b>Roads</b><span>Main avenue, cross roads and their widths</span></li>
-        <li data-l3d-stage><b>Plots</b><span>Numbered plots with clear dimensions</span></li>
-        <li data-l3d-stage><b>Green space</b><span>Parks and open areas shown on the plan</span></li>
-        <li data-l3d-stage><b>Homes</b><span>How the layout looks once people build</span></li>
-      </ol>
-      <span class="l3d-meter" aria-hidden="true"><i data-l3d-meter></i></span>
+      <div class="l3d-canvas"><img class="l3d-poster" src="assets/images/layout-3d.jpg" srcset="assets/images/layout-3d.webp" alt="" width="1600" height="900" loading="lazy">
+        <span class="l3d-tag">Illustrative layout · not a specific project</span>
+        <span class="l3d-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 12h10M7 12l3-3M7 12l3 3M17 12l-3-3M17 12l-3 3"/></svg>Drag to rotate</span>
+        <span class="l3d-meter" aria-hidden="true"><i data-l3d-meter></i></span>
+      </div>
+      <p class="sr-only">An illustrative 3D model of a plotted residential layout: a marked site boundary with an entrance gate, a main avenue with cross and perimeter roads, rows of individual plots, a central park and a few completed homes.</p>
+      <div class="l3d-bar">
+        <div class="l3d-legend" role="group" aria-label="Show the layout up to a layer"><button type="button" data-l3d-stage data-desc="Survey stones and the approved site outline." style="--c:#c9a35c" aria-pressed="false"><i aria-hidden="true"></i>Boundary</button><button type="button" data-l3d-stage data-desc="A main avenue, cross roads and perimeter roads, each with a clear width." style="--c:#2a3140" aria-pressed="false"><i aria-hidden="true"></i>Roads</button><button type="button" data-l3d-stage data-desc="Individual plots with clear dimensions, each fronting a road." style="--c:#efe6d2" aria-pressed="false"><i aria-hidden="true"></i>Plots</button><button type="button" data-l3d-stage data-desc="A central park and planted verges shown on the plan." style="--c:#7f9468" aria-pressed="false"><i aria-hidden="true"></i>Green space</button><button type="button" data-l3d-stage data-desc="How the layout looks once people build: set back, fenced, with a driveway." style="--c:#9b8660" aria-pressed="false"><i aria-hidden="true"></i>Homes</button></div>
+        <div class="l3d-ctrl" role="group" aria-label="Rotate the model">
+          <button type="button" data-l3d-rot="1" aria-label="Rotate left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3"/><path d="M3.5 4v5h5"/></svg></button>
+          <button type="button" data-l3d-rot="-1" aria-label="Rotate right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.8-6.3"/><path d="M20.5 4v5h-5"/></svg></button>
+          <button type="button" data-l3d-reset aria-label="Reset the view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3.5M12 18v3.5M2.5 12H6M18 12h3.5"/></svg></button>
+        </div>
+      </div>
+      <p class="l3d-note" data-l3d-note aria-live="polite">Survey stones and the approved site outline.</p>
     </div>
   </div>
 </section>
@@ -187,24 +199,60 @@
   </div>
 </section>
 
-<section class="sec dark cg-sec" aria-labelledby="cg-title">
-  <div class="wrap cg-grid">
-    <div class="cg-copy">
-      <span class="eyebrow" data-reveal>New · Property Concierge</span>
-      <h2 class="h2 split-words" id="cg-title">Your property plan, built in <em class="accent">two minutes.</em></h2>
-      <p class="lead" data-reveal>Answer a few short questions. The Concierge turns them into a matched pathway, a due-diligence checklist and a site-visit plan you can send straight to the team.</p>
-      <ul class="cg-points" data-reveal>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>No sign-up needed</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Works on your phone</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Save your plan as a PDF</li>
-      </ul>
-      <div class="actions" data-reveal><a class="btn" href="/concierge">Start my plan <span class="arr">→</span></a></div>
+<section class="sec dark stk-sec" aria-labelledby="cg-title">
+  <div class="wrap">
+    <div class="stk-head">
+      <div><span class="eyebrow" data-reveal>New · Property Concierge</span>
+      <h2 class="h2 split-words" id="cg-title">Your property plan, built in <em class="accent">two minutes.</em></h2></div>
+      <div data-reveal><p class="lead">Answer a few short questions. The Concierge turns them into a matched pathway, a due-diligence checklist and a site-visit plan you can send straight to the team.</p>
+      <a class="btn" href="/concierge">Start my plan <span class="arr">→</span></a></div>
     </div>
-    <div class="demo" data-demo data-reveal="scale">
-      <div class="demo-top"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="demo-title">Concierge preview</span>
-        <button type="button" class="demo-pause" data-demo-pause aria-pressed="false"><span class="sr-only">Pause preview</span></button></div>
-      <div class="demo-tabs" role="tablist" aria-label="Concierge steps"><button type="button" role="tab" id="dm-t0" aria-controls="dm-p0" aria-selected="true" tabindex="0"><span class="n">01</span><span class="l">Goal</span><span class="bar"><i></i></span></button><button type="button" role="tab" id="dm-t1" aria-controls="dm-p1" aria-selected="false" tabindex="-1"><span class="n">02</span><span class="l">Brief</span><span class="bar"><i></i></span></button><button type="button" role="tab" id="dm-t2" aria-controls="dm-p2" aria-selected="false" tabindex="-1"><span class="n">03</span><span class="l">Match</span><span class="bar"><i></i></span></button><button type="button" role="tab" id="dm-t3" aria-controls="dm-p3" aria-selected="false" tabindex="-1"><span class="n">04</span><span class="l">Check</span><span class="bar"><i></i></span></button><button type="button" role="tab" id="dm-t4" aria-controls="dm-p4" aria-selected="false" tabindex="-1"><span class="n">05</span><span class="l">Visit</span><span class="bar"><i></i></span></button><button type="button" role="tab" id="dm-t5" aria-controls="dm-p5" aria-selected="false" tabindex="-1"><span class="n">06</span><span class="l">Send</span><span class="bar"><i></i></span></button></div>
-      <div class="demo-body"><div class="dm-panel" role="tabpanel" id="dm-p0" aria-labelledby="dm-t0"><small>Step 1 of 6 · Understand your goal</small><h3>What is this property for?</h3><div class="dopts"><span class="dopt sel">Build a home</span><span class="dopt">Long-term investment</span><span class="dopt">Commercial use</span></div><p class="note">Timeline: <b>within 6 months</b></p></div><div class="dm-panel" role="tabpanel" id="dm-p1" aria-labelledby="dm-t1" hidden><small>Step 2 of 6 · Shape your brief</small><h3>What matters most to you?</h3><div class="dopts"><span class="dopt sel">Open plot</span><span class="dopt sel">Good road access</span><span class="dopt sel">Approved layout</span><span class="dopt">Near schools</span><span class="dopt">Gated community</span></div></div><div class="dm-panel" role="tabpanel" id="dm-p2" aria-labelledby="dm-t2" hidden><small>Step 3 of 6 · Match a property pathway</small><h3>Your best-fit pathway</h3><div class="match"><b>DTCP-approved open plots</b><p>You want to build within the year and approvals matter to you, so a plot in an approved layout fits better than a ready home.</p></div></div><div class="dm-panel" role="tabpanel" id="dm-p3" aria-labelledby="dm-t3" hidden><small>Step 4 of 6 · Draft your due-diligence checklist</small><h3>Before you pay anything</h3><ul class="ticks"><li>Layout approval details</li><li>Title and link documents</li><li>Written price breakdown</li><li>Independent legal check</li></ul></div><div class="dm-panel" role="tabpanel" id="dm-p4" aria-labelledby="dm-t4" hidden><small>Step 5 of 6 · Plan your site visit</small><h3>On the ground, look at</h3><ul class="ticks"><li>Approach road and its width</li><li>Drainage after rain</li><li>Surroundings and neighbours</li><li>Distance to daily needs</li></ul></div><div class="dm-panel" role="tabpanel" id="dm-p5" aria-labelledby="dm-t5" hidden><small>Step 6 of 6 · Hand off to the team</small><h3>Your plan is ready</h3><p class="note">Send it to the team as an enquiry, or save the whole plan as a PDF.</p><div class="dopts"><span class="dopt sel">Email the team</span><span class="dopt">Save as PDF</span></div></div></div>
+    <div class="stk" data-stack>
+      <nav class="stk-nav" aria-label="Concierge steps"><ol><li><a href="#stk-goal" class="on" aria-current="step"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span><span>Understand your goal</span></a></li><li><a href="#stk-brief"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><span>Shape your brief</span></a></li><li><a href="#stk-match"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></span><span>Match a pathway</span></a></li><li><a href="#stk-check"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg></span><span>Due-diligence checklist</span></a></li><li><a href="#stk-visit"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg></span><span>Plan your site visit</span></a></li><li><a href="#stk-send"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Hand off to the team</span></a></li></ol></nav>
+      <div class="stk-cards">
+      <article class="stk-card" id="stk-goal" style="--i:0" aria-labelledby="stk-goal-h">
+        <div class="stk-bar"><span class="stk-n">01</span><span class="stk-t">Understand your goal</span><span class="stk-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span></div>
+        <div class="stk-body">
+          <div class="stk-copy"><h3 class="h3" id="stk-goal-h">Start with what the property is for.</h3><p>Pick a purpose and a rough timeline. Every later step is shaped around this answer, so the advice fits you rather than a generic buyer.</p><ul class="stk-pts"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Home, investment or commercial use</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>A timeline that suits you</li></ul></div>
+          <div class="stk-ui" aria-hidden="true"><small>Step 1 of 6</small><b class="q">What is this property for?</b><div class="dopts"><span class="dopt sel">Build a home</span><span class="dopt">Long-term investment</span><span class="dopt">Commercial use</span></div><p class="note">Timeline: <b>within 6 months</b></p></div>
+        </div>
+      </article>
+      <article class="stk-card" id="stk-brief" style="--i:1" aria-labelledby="stk-brief-h">
+        <div class="stk-bar"><span class="stk-n">02</span><span class="stk-t">Shape your brief</span><span class="stk-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span></div>
+        <div class="stk-body">
+          <div class="stk-copy"><h3 class="h3" id="stk-brief-h">Tell it what matters most.</h3><p>Choose the property type and the priorities you care about, such as road access, an approved layout or being near schools.</p><ul class="stk-pts"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Plot, home or commercial</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Budget range and must-haves</li></ul></div>
+          <div class="stk-ui" aria-hidden="true"><small>Step 2 of 6</small><b class="q">What matters most to you?</b><div class="dopts"><span class="dopt sel">Open plot</span><span class="dopt sel">Good road access</span><span class="dopt sel">Approved layout</span><span class="dopt">Near schools</span><span class="dopt">Gated community</span></div></div>
+        </div>
+      </article>
+      <article class="stk-card" id="stk-match" style="--i:2" aria-labelledby="stk-match-h">
+        <div class="stk-bar"><span class="stk-n">03</span><span class="stk-t">Match a pathway</span><span class="stk-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></span></div>
+        <div class="stk-body">
+          <div class="stk-copy"><h3 class="h3" id="stk-match-h">See the pathway that fits you.</h3><p>Your answers are weighed against open plots, residential and commercial property, with a plain reason for the best fit.</p><ul class="stk-pts"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Plots, homes or commercial</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>The reason, in one line</li></ul></div>
+          <div class="stk-ui" aria-hidden="true"><small>Step 3 of 6</small><b class="q">Your best-fit pathway</b><div class="match"><b>DTCP-approved open plots</b><p>You want to build within the year and approvals matter to you, so a plot in an approved layout fits better than a ready home.</p></div></div>
+        </div>
+      </article>
+      <article class="stk-card" id="stk-check" style="--i:3" aria-labelledby="stk-check-h">
+        <div class="stk-bar"><span class="stk-n">04</span><span class="stk-t">Due-diligence checklist</span><span class="stk-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg></span></div>
+        <div class="stk-body">
+          <div class="stk-copy"><h3 class="h3" id="stk-check-h">Know what to verify before you pay.</h3><p>A checklist tailored to your pathway, from layout approval details to an independent legal check of the documents.</p><ul class="stk-pts"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Approvals and title documents</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>A written price breakdown</li></ul></div>
+          <div class="stk-ui" aria-hidden="true"><small>Step 4 of 6</small><b class="q">Before you pay anything</b><ul class="ticks"><li>Layout approval details</li><li>Title and link documents</li><li>Written price breakdown</li><li>Independent legal check</li></ul></div>
+        </div>
+      </article>
+      <article class="stk-card" id="stk-visit" style="--i:4" aria-labelledby="stk-visit-h">
+        <div class="stk-bar"><span class="stk-n">05</span><span class="stk-t">Plan your site visit</span><span class="stk-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg></span></div>
+        <div class="stk-body">
+          <div class="stk-copy"><h3 class="h3" id="stk-visit-h">Walk the site with a plan.</h3><p>A short list of what to look at on the ground, so a single visit tells you far more about the plot and its surroundings.</p><ul class="stk-pts"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Access road and drainage</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Neighbourhood and daily needs</li></ul></div>
+          <div class="stk-ui" aria-hidden="true"><small>Step 5 of 6</small><b class="q">On the ground, look at</b><ul class="ticks"><li>Approach road and its width</li><li>Drainage after rain</li><li>Surroundings and neighbours</li><li>Distance to daily needs</li></ul></div>
+        </div>
+      </article>
+      <article class="stk-card" id="stk-send" style="--i:5" aria-labelledby="stk-send-h">
+        <div class="stk-bar"><span class="stk-n">06</span><span class="stk-t">Hand off to the team</span><span class="stk-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span></div>
+        <div class="stk-body">
+          <div class="stk-copy"><h3 class="h3" id="stk-send-h">Send it to the team, or keep it.</h3><p>Email the plan to Sri Balaji Estates as an enquiry, or save the whole plan as a PDF. Nothing is shared until you choose.</p><ul class="stk-pts"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>No sign-up needed</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Works on your phone</li></ul></div>
+          <div class="stk-ui" aria-hidden="true"><small>Step 6 of 6</small><b class="q">Your plan is ready</b><div class="dopts"><span class="dopt sel">Email the team</span><span class="dopt">Save as PDF</span></div><a tabindex="-1" class="btn sm" href="/concierge">Start my plan <span class="arr">→</span></a></div>
+        </div>
+      </article>
+      </div>
     </div>
   </div>
 </section>
@@ -275,9 +323,10 @@
         <div><h2 class="foot-h">Explore</h2><ul><li><a href="/properties">Properties</a></li><li><a href="/properties#plots">Open plots</a></li><li><a href="/services">Services</a></li><li><a href="/explore">Explore menu</a></li></ul></div>
         <div><h2 class="foot-h">Company</h2><ul><li><a href="/about">About</a></li><li><a href="/insights">Insights</a></li><li><a href="/#villa">Villa walkthrough</a></li><li><a href="/concierge">Property Concierge</a></li></ul></div>
         <div><h2 class="foot-h">Get in touch</h2><ul><li><a href="/contact">Send an enquiry</a></li><li><a href="/contact?interest=Site%20visit">Book a site visit</a></li><li><a href="tel:+918247665909">Call the team</a></li></ul></div>
+        <div><h2 class="foot-h">Buyer guides</h2><ul><li><a href="/guide-dtcp-open-plots">DTCP open plots guide</a></li><li><a href="/guide-choosing-property-khammam">Choosing property in Khammam</a></li><li><a href="/insights">All insights</a></li></ul></div>
       </nav>
     </div>
-    <div class="foot-mark" data-brand3d data-brandmark="loop" data-tone="light"></div>
+    <div class="foot-mark" data-brandmark="loop" data-tone="light"></div>
     <div class="foot-info">
       <div>
         <p class="foot-name">Sri Balaji Estates</p>
